@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\LamaranModel;
+use App\Models\LokerApply;
 use App\Services\CvAtsPdfService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -16,10 +17,14 @@ class ApplicationSubmittedMail extends Mailable
     use Queueable, SerializesModels;
 
     public $applicant;
+
+    public $application;
+
     public $loker;
 
-    public function __construct(LamaranModel $applicant, $loker)
+    public function __construct(LokerApply $application, ?LamaranModel $applicant, $loker)
     {
+        $this->application = $application;
         $this->applicant = $applicant;
         $this->loker = $loker;
     }
@@ -38,19 +43,22 @@ class ApplicationSubmittedMail extends Mailable
 
         // Jika menggunakan SMTP, pastikan host dan port terisi
         if ($mailer === 'smtp') {
-            return !empty(config('mail.mailers.smtp.host')) &&
-                !empty(config('mail.mailers.smtp.port')) &&
-                !empty(config('mail.from.address'));
+            return ! empty(config('mail.mailers.smtp.host')) &&
+                ! empty(config('mail.mailers.smtp.port')) &&
+                ! empty(config('mail.from.address'));
         }
 
         // Untuk driver lain (sesuai kebutuhan)
-        return !empty(config('mail.from.address'));
+        return ! empty(config('mail.from.address'));
     }
 
     public function envelope(): Envelope
     {
+        $applicantName = optional($this->applicant)->nama_lengkap
+            ?: ($this->application->user->name ?? 'Pelamar');
+
         return new Envelope(
-            subject: 'Lamaran Baru: ' . $this->loker->title . ' - ' . $this->applicant->nama_lengkap,
+            subject: 'Lamaran Baru: '.$this->loker->title.' - '.$applicantName,
         );
     }
 
@@ -63,12 +71,20 @@ class ApplicationSubmittedMail extends Mailable
 
     public function attachments(): array
     {
+        if ($this->application->cv_file_path) {
+            return [
+                Attachment::fromStorageDisk('local', $this->application->cv_file_path)
+                    ->as($this->application->cv_original_name ?: basename($this->application->cv_file_path))
+                    ->withMime($this->application->cv_mime_type ?: 'application/octet-stream'),
+            ];
+        }
+
         $pdfService = app(CvAtsPdfService::class);
         $pdf = $pdfService->make($this->applicant, $this->applicant->user);
         $fileName = $pdfService->filename($this->applicant);
 
         return [
-            Attachment::fromData(fn() => $pdf->output(), $fileName)
+            Attachment::fromData(fn () => $pdf->output(), $fileName)
                 ->withMime('application/pdf'),
         ];
     }

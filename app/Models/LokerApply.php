@@ -22,6 +22,10 @@ class LokerApply extends Model
         'loker_id',
         'user_id',
         'status',
+        'cv_file_path',
+        'cv_original_name',
+        'cv_mime_type',
+        'cv_file_size',
         'review_status',
         'reviewed_by',
         'reviewed_at',
@@ -32,6 +36,7 @@ class LokerApply extends Model
     protected $appends = ['status_name'];
 
     protected $casts = [
+        'cv_file_size' => 'integer',
         'reviewed_at' => 'datetime',
         'sent_at' => 'datetime',
     ];
@@ -46,7 +51,7 @@ class LokerApply extends Model
             return 'Ditolak admin';
         }
 
-        return 'Menunggu review admin';
+        return 'Terkirim';
     }
 
     public function lamaran(): HasOne

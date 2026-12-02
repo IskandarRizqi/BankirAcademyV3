@@ -1,6 +1,6 @@
 @extends('layouts.appmembernonanggota')
 
-@section('title', 'Preview CV ATS')
+@section('title', 'Preview Lamaran')
 
 @section('content')
     @php
@@ -294,14 +294,16 @@
                     <i class="fas fa-arrow-left" aria-hidden="true"></i>
                     Kembali
                 </a>
-                <a href="{{ route('membernonanggota.cv-ats.edit') }}">
-                    <i class="fas fa-edit" aria-hidden="true"></i>
-                    Edit CV ATS
-                </a>
-                <a href="{{ route('membernonanggota.cv-ats.pdf') }}" target="_blank" rel="noopener">
-                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
-                    Buka PDF
-                </a>
+                @if ($hasAtsCv)
+                    <a href="{{ route('membernonanggota.cv-ats.edit') }}">
+                        <i class="fas fa-edit" aria-hidden="true"></i>
+                        Edit CV ATS
+                    </a>
+                    <a href="{{ route('membernonanggota.cv-ats.pdf') }}" target="_blank" rel="noopener">
+                        <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                        Buka PDF
+                    </a>
+                @endif
 
                 @if ($alreadyApplied)
                     <span class="loker-apply-preview__submitted loker-apply-preview__submitted--cooldown"
@@ -315,7 +317,7 @@
                     </a>
                 @else
                     <form id="apply-form" action="{{ route('membernonanggota.loker.apply.store', $loker->id) }}"
-                        method="POST">
+                        method="POST" enctype="multipart/form-data">
                         @csrf
                         <button class="loker-apply-preview__submit" type="button" onclick="openApplyModal()">
                             <i class="fas fa-paper-plane" aria-hidden="true"></i>
@@ -328,11 +330,60 @@
 
         <section class="loker-apply-preview__document" aria-labelledby="cv-preview-title">
             <div class="loker-apply-preview__document-header">
-                <h2 id="cv-preview-title">CV ATS Anda</h2>
-                <span>{{ $cv->nama_lengkap }}</span>
+                <h2 id="cv-preview-title">CV untuk Lamaran</h2>
+                @if ($cv)
+                    <span>{{ $cv->nama_lengkap }}</span>
+                @endif
             </div>
-            <iframe class="loker-apply-preview__frame" src="{{ route('membernonanggota.cv-ats.pdf') }}"
-                title="Preview CV ATS {{ $cv->nama_lengkap }}"></iframe>
+
+            @if (!$alreadyApplied)
+                <div class="p-4">
+                    <p class="mb-3 text-muted">Pilih CV yang ingin dikirim ke perusahaan.</p>
+
+                    @if ($hasAtsCv)
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            <label class="d-flex align-items-start gap-2">
+                                <input type="radio" name="cv_source" value="ats" form="apply-form" checked
+                                    onchange="toggleUploadedCv(false)">
+                                <span>
+                                    <strong>Gunakan CV ATS</strong><br>
+                                    <small class="text-muted">CV ATS yang tersimpan di akun Anda.</small>
+                                </span>
+                            </label>
+                            <label class="d-flex align-items-start gap-2">
+                                <input type="radio" name="cv_source" value="upload" form="apply-form"
+                                    onchange="toggleUploadedCv(true)">
+                                <span>
+                                    <strong>Upload CV sendiri</strong><br>
+                                    <small class="text-muted">Gunakan CV dalam format PDF, DOC, atau DOCX.</small>
+                                </span>
+                            </label>
+                        </div>
+                    @else
+                        <input type="hidden" name="cv_source" value="upload" form="apply-form">
+                        <div class="alert alert-info mb-3">
+                            Anda belum memiliki CV ATS. Silakan upload CV Anda sendiri untuk melanjutkan lamaran.
+                        </div>
+                    @endif
+
+                    <div id="uploaded-cv-field" class="{{ $hasAtsCv ? 'd-none' : '' }}">
+                        <label for="cv_file" class="form-label fw-semibold">File CV</label>
+                        <input id="cv_file" type="file" name="cv_file" form="apply-form"
+                            class="form-control" accept=".pdf,.doc,.docx" {{ $hasAtsCv ? '' : 'required' }}>
+                        <small class="text-muted">Maksimal 5 MB. Format yang didukung: PDF, DOC, DOCX.</small>
+                        @error('cv_file')
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+            @endif
+
+            @if ($cv)
+                <iframe id="ats-cv-preview" class="loker-apply-preview__frame" src="{{ route('membernonanggota.cv-ats.pdf') }}"
+                    title="Preview CV ATS {{ $cv->nama_lengkap }}"></iframe>
+            @elseif ($alreadyApplied)
+                <div class="p-4 text-muted">CV untuk lamaran ini sudah dikirim dan sedang diproses.</div>
+            @endif
         </section>
     </div>
 
@@ -379,6 +430,25 @@
 
             // Submit form
             applyForm.submit();
+        }
+
+        function toggleUploadedCv(show) {
+            const field = document.getElementById('uploaded-cv-field');
+            const input = document.getElementById('cv_file');
+
+            if (!field || !input) {
+                return;
+            }
+
+            field.classList.toggle('d-none', !show);
+            input.required = show;
+            const preview = document.getElementById('ats-cv-preview');
+            if (preview) {
+                preview.classList.toggle('d-none', show);
+            }
+            if (!show) {
+                input.value = '';
+            }
         }
 
         // Tutup modal jika pengguna mengklik area luar modal (backdrop)

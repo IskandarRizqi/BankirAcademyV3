@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
@@ -140,8 +141,16 @@ class MobileJobController extends Controller
             ->where('user_id', $request->user()->id)
             ->where('is_cv_ats', true)
             ->first();
-        if (! $masterCv) {
-            return $this->error('Buat CV ATS terlebih dahulu sebelum melamar.', Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        $cvSource = $request->input('cv_source', $masterCv ? 'ats' : 'upload');
+        $request->merge(['cv_source' => $cvSource]);
+        $request->validate([
+            'cv_source' => ['required', 'in:ats,upload'],
+            'cv_file' => ['required_if:cv_source,upload', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+        ]);
+
+        if ($cvSource === 'ats' && ! $masterCv) {
+            return $this->error('CV ATS tidak tersedia. Upload CV Anda sendiri untuk melamar.', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $job = $this->activeJobs()->where('loker.id', $id)->first();
@@ -149,8 +158,14 @@ class MobileJobController extends Controller
             return $this->error('Lowongan tidak ditemukan atau sudah tidak aktif.', Response::HTTP_NOT_FOUND);
         }
 
+        $storedCvPath = null;
+
         try {
-            $application = DB::transaction(function () use ($request, $masterCv, $job, $isMember) {
+            if ($cvSource === 'upload') {
+                $storedCvPath = $request->file('cv_file')->store('loker-applications/cv', 'local');
+            }
+
+            $application = DB::transaction(function () use ($request, $masterCv, $job, $isMember, $cvSource, $storedCvPath) {
                 if (! $isMember && $this->applicationQuota->hasReachedLimit($request->user()->id)) {
                     throw new \DomainException('Batas lima lamaran untuk akun non-member sudah tercapai. Silakan menjadi member untuk melamar lagi.');
                 }
@@ -166,20 +181,34 @@ class MobileJobController extends Controller
                     throw new \DomainException('Anda baru dapat melamar kembali setelah 15 hari dari lamaran sebelumnya.');
                 }
 
-                $applicationCv = $masterCv->replicate();
-                $applicationCv->job_id = $job->id;
-                $applicationCv->is_cv_ats = null;
-                $applicationCv->save();
+                if ($cvSource === 'ats') {
+                    $applicationCv = $masterCv->replicate();
+                    $applicationCv->job_id = $job->id;
+                    $applicationCv->is_cv_ats = null;
+                    $applicationCv->save();
+                }
 
                 return LokerApply::create([
                     'loker_id' => $job->id,
                     'user_id' => $request->user()->id,
                     'status' => 0,
+                    'cv_file_path' => $storedCvPath,
+                    'cv_original_name' => $storedCvPath ? basename($request->file('cv_file')->getClientOriginalName()) : null,
+                    'cv_mime_type' => $storedCvPath ? $request->file('cv_file')->getMimeType() : null,
+                    'cv_file_size' => $storedCvPath ? $request->file('cv_file')->getSize() : null,
                 ]);
             });
         } catch (\DomainException $exception) {
+            if ($storedCvPath) {
+                Storage::disk('local')->delete($storedCvPath);
+            }
+
             return $this->error($exception->getMessage(), Response::HTTP_CONFLICT);
         } catch (Throwable $exception) {
+            if ($storedCvPath) {
+                Storage::disk('local')->delete($storedCvPath);
+            }
+
             report($exception);
 
             return $this->error('Lamaran gagal dikirim. Silakan coba lagi.', Response::HTTP_UNPROCESSABLE_ENTITY);
@@ -187,7 +216,7 @@ class MobileJobController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Lamaran berhasil dicatat dan menunggu review admin.',
+            'message' => 'Lamaran berhasil dikirim.',
             'data' => [
                 'id' => $application->id,
                 'job_id' => $application->loker_id,

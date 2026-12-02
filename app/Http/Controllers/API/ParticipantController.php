@@ -17,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -248,12 +249,26 @@ class ParticipantController extends Controller
             ->where('user_id', $request->user()->id)
             ->where('is_cv_ats', true)
             ->first();
-        if (! $cv) {
-            return $this->error('Buat CV ATS terlebih dahulu sebelum melamar.', Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        $cvSource = $request->input('cv_source', $cv ? 'ats' : 'upload');
+        $request->merge(['cv_source' => $cvSource]);
+        $request->validate([
+            'cv_source' => ['required', 'in:ats,upload'],
+            'cv_file' => ['required_if:cv_source,upload', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+        ]);
+
+        if ($cvSource === 'ats' && ! $cv) {
+            return $this->error('CV ATS tidak tersedia. Upload CV Anda sendiri untuk melamar.', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        $storedCvPath = null;
+
         try {
-            $application = DB::transaction(function () use ($request, $cv, $job) {
+            if ($cvSource === 'upload') {
+                $storedCvPath = $request->file('cv_file')->store('loker-applications/cv', 'local');
+            }
+
+            $application = DB::transaction(function () use ($request, $cv, $job, $cvSource, $storedCvPath) {
                 if ($this->applicationQuota->hasReachedLimit($request->user()->id)) {
                     throw new \DomainException('Batas lima lamaran untuk akun non-member sudah tercapai. Silakan menjadi member untuk melamar lagi.');
                 }
@@ -269,20 +284,34 @@ class ParticipantController extends Controller
                     throw new \DomainException('Anda baru dapat melamar kembali setelah 15 hari dari lamaran sebelumnya.');
                 }
 
-                $applicationCv = $cv->replicate();
-                $applicationCv->job_id = $job->id;
-                $applicationCv->is_cv_ats = null;
-                $applicationCv->save();
+                if ($cvSource === 'ats') {
+                    $applicationCv = $cv->replicate();
+                    $applicationCv->job_id = $job->id;
+                    $applicationCv->is_cv_ats = null;
+                    $applicationCv->save();
+                }
 
                 return LokerApply::create([
                     'loker_id' => $job->id,
                     'user_id' => $request->user()->id,
                     'status' => 0,
+                    'cv_file_path' => $storedCvPath,
+                    'cv_original_name' => $storedCvPath ? basename($request->file('cv_file')->getClientOriginalName()) : null,
+                    'cv_mime_type' => $storedCvPath ? $request->file('cv_file')->getMimeType() : null,
+                    'cv_file_size' => $storedCvPath ? $request->file('cv_file')->getSize() : null,
                 ]);
             });
         } catch (\DomainException $exception) {
+            if ($storedCvPath) {
+                Storage::disk('local')->delete($storedCvPath);
+            }
+
             return $this->error($exception->getMessage(), Response::HTTP_CONFLICT);
         } catch (Throwable $exception) {
+            if ($storedCvPath) {
+                Storage::disk('local')->delete($storedCvPath);
+            }
+
             report($exception);
 
             return $this->error('Lamaran gagal dikirim. Silakan coba lagi.', Response::HTTP_UNPROCESSABLE_ENTITY);
@@ -290,7 +319,7 @@ class ParticipantController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Lamaran berhasil dicatat dan menunggu review admin.',
+            'message' => 'Lamaran berhasil dikirim.',
             'data' => [
                 'id' => $application->id,
                 'job_id' => $application->loker_id,

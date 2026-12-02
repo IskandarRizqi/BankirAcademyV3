@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class LokerController extends Controller
 {
@@ -151,11 +152,6 @@ class LokerController extends Controller
             ->where('is_cv_ats', true)
             ->first();
 
-        if (! $cv) {
-            return redirect()->route('membernonanggota.cv-ats.create')
-                ->with('info', 'Silakan buat CV ATS terlebih dahulu sebelum melamar.');
-        }
-
         // Ambil lamaran terakhir user untuk loker ini
         $lastApply = LokerApply::query()
             ->where('user_id', $request->user()->id)
@@ -192,6 +188,7 @@ class LokerController extends Controller
         return view('membernonkeanggotaan.pages.loker.apply-preview', [
             'loker' => $loker,
             'cv' => $cv,
+            'hasAtsCv' => (bool) $cv,
             'alreadyApplied' => $alreadyApplied,
             'nextApplyDate' => $nextApplyDate, // <-- Variabel baru untuk tanggal bisa apply lagi
         ]);
@@ -216,9 +213,21 @@ class LokerController extends Controller
             ->where('is_cv_ats', true)
             ->first();
 
-        if (! $masterCv) {
+        $cvSource = $request->input('cv_source', $masterCv ? 'ats' : 'upload');
+        $request->merge(['cv_source' => $cvSource]);
+
+        $request->validate([
+            'cv_source' => ['required', 'in:ats,upload'],
+            'cv_file' => ['required_if:cv_source,upload', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+        ], [
+            'cv_file.required_if' => 'Silakan unggah CV Anda.',
+            'cv_file.mimes' => 'CV harus berformat PDF, DOC, atau DOCX.',
+            'cv_file.max' => 'Ukuran CV maksimal 5 MB.',
+        ]);
+
+        if ($cvSource === 'ats' && ! $masterCv) {
             return redirect()->route('membernonanggota.cv-ats.create')
-                ->with('info', 'Silakan buat CV ATS terlebih dahulu sebelum melamar.');
+                ->with('info', 'CV ATS tidak tersedia. Silakan unggah CV Anda sendiri.');
         }
 
         // Pengecekan Keamanan Backend (Jeda 15 Hari)
@@ -241,31 +250,55 @@ class LokerController extends Controller
         //         ->with('error', "Anda sudah melamar posisi ini. Anda baru dapat melamar kembali pada {$nextDate} WIB.");
         // }
 
+        $storedCvPath = null;
+
         // Simpan Lamaran Baru
         try {
-            DB::transaction(function () use ($request, $loker, $masterCv, $isMember) {
+            if ($cvSource === 'upload') {
+                $storedCvPath = $request->file('cv_file')->store('loker-applications/cv', 'local');
+            }
+
+            DB::transaction(function () use ($request, $loker, $masterCv, $isMember, $cvSource, $storedCvPath) {
                 if (! $isMember && $this->applicationQuota->hasReachedLimit($request->user()->id)) {
                     throw new \DomainException('Batas lima lamaran untuk akun non-member sudah tercapai. Silakan menjadi member untuk melamar lagi.');
                 }
 
-                $jobApplicationCv = $masterCv->replicate();
-                $jobApplicationCv->job_id = $loker->id;
-                $jobApplicationCv->is_cv_ats = null;
-                $jobApplicationCv->save();
+                if ($cvSource === 'ats') {
+                    $jobApplicationCv = $masterCv->replicate();
+                    $jobApplicationCv->job_id = $loker->id;
+                    $jobApplicationCv->is_cv_ats = null;
+                    $jobApplicationCv->save();
+                }
 
                 LokerApply::create([
                     'loker_id' => $loker->id,
                     'user_id' => $request->user()->id,
                     'status' => 0,
+                    'cv_file_path' => $storedCvPath,
+                    'cv_original_name' => $storedCvPath ? basename($request->file('cv_file')->getClientOriginalName()) : null,
+                    'cv_mime_type' => $storedCvPath ? $request->file('cv_file')->getMimeType() : null,
+                    'cv_file_size' => $storedCvPath ? $request->file('cv_file')->getSize() : null,
                 ]);
             });
         } catch (\DomainException $exception) {
+            if ($storedCvPath) {
+                Storage::disk('local')->delete($storedCvPath);
+            }
+
             return redirect()->route('membernonanggota.membership-profile.edit')
                 ->with('error', $exception->getMessage());
+        } catch (\Throwable $exception) {
+            if ($storedCvPath) {
+                Storage::disk('local')->delete($storedCvPath);
+            }
+
+            report($exception);
+
+            return back()->withInput()->with('error', 'Lamaran gagal dikirim. Silakan coba lagi.');
         }
 
         return redirect()->route('membernonanggota.loker.history')
-            ->with('success', 'Lamaran Anda berhasil dikirim dan menunggu review admin.');
+            ->with('success', 'Lamaran Anda berhasil dikirim.');
     }
 
     public function history(Request $request)

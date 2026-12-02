@@ -164,6 +164,7 @@
                                 <th>Perusahaan</th> --}}
                                 <th>Perusahaan</th>
                                 <th>Title</th>
+                                <th>Views</th>
                                 <th>Gaji</th>
                                 <th>Status</th>
                                 <th class="dt-no-sorting text-center">Aksi</th>
@@ -386,6 +387,10 @@
                     {
                         data: 'title',
                         name: 'Title'
+                    },
+                    {
+                        data: 'views',
+                        name: 'Views'
                     },
                     {
                         data: 'e_gaji',

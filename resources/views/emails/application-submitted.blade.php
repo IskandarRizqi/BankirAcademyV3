@@ -79,7 +79,7 @@
             <table class="table-info">
                 <tr>
                     <td>Nama Lengkap</td>
-                    <td>{{ $applicant->nama_lengkap }}</td>
+                    <td>{{ optional($applicant)->nama_lengkap ?: ($application->user->name ?? '-') }}</td>
                 </tr>
                 <tr>
                     <td>Email Pelamar</td>
@@ -87,21 +87,25 @@
                 </tr>
                 <tr>
                     <td>Nomor Telepon</td>
-                    <td>{{ $applicant->telpdomisili ?? '-' }}</td>
+                    <td>{{ optional($applicant)->telpdomisili ?: '-' }}</td>
                 </tr>
                 <tr>
                     <td>Alamat Domisili</td>
-                    <td>{{ $applicant->alamatdomisili ?? '-' }}</td>
+                    <td>{{ optional($applicant)->alamatdomisili ?: '-' }}</td>
                 </tr>
                 <tr>
                     <td>Pendidikan Terakhir</td>
-                    <td>{{ $applicant->perguruannama ?? ($applicant->smanama ?? '-') }}</td>
+                    <td>{{ optional($applicant)->perguruannama ?: (optional($applicant)->smanama ?: '-') }}</td>
                 </tr>
             </table>
 
             <div class="attachment-note">
-                📎 <strong>Lampiran Berkas:</strong> File CV ATS format PDF milik kandidat telah dilampirkan pada email
-                ini.
+                <strong>Lampiran Berkas:</strong>
+                @if ($application->cv_file_path)
+                    CV yang diunggah oleh kandidat telah dilampirkan pada email ini.
+                @else
+                    CV ATS format PDF milik kandidat telah dilampirkan pada email ini.
+                @endif
             </div>
         </div>
         <div class="footer">

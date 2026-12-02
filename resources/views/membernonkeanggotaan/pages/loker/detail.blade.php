@@ -278,13 +278,13 @@
             white-space: normal;
         }
 
-        .loker-rich-text > * {
+        .loker-rich-text>* {
             margin-top: 0;
             margin-bottom: .45rem;
             line-height: 1.6;
         }
 
-        .loker-rich-text > :last-child {
+        .loker-rich-text> :last-child {
             margin-bottom: 0;
         }
 
@@ -670,9 +670,9 @@
                 @if ($jobdesk)
                     <section class="loker-detail-section" aria-labelledby="loker-jobdesk-title">
                         <h2 id="loker-jobdesk-title">Tanggung jawab dan tugas</h2>
-                    <div class="loker-detail-copy loker-rich-text">
-                        {!! $jobdeskHtml !!}
-                    </div>
+                        <div class="loker-detail-copy loker-rich-text">
+                            {!! $jobdeskHtml !!}
+                        </div>
                     </section>
                 @endif
 
@@ -719,7 +719,7 @@
                     @endif
                 </section>
 
-                @include('frontend.partials.cv-ats-cta')
+                {{-- @include('frontend.partials.cv-ats-cta') --}}
 
                 <section class="loker-detail-card loker-detail-share" aria-labelledby="loker-share-title">
                     <h2 id="loker-share-title">Bagikan lowongan</h2>
@@ -790,7 +790,8 @@
                             </div>
                         </div>
                         <div class="loker-detail-info-item">
-                            <span class="loker-detail-info-item__icon" aria-hidden="true"><i class="far fa-eye"></i></span>
+                            <span class="loker-detail-info-item__icon" aria-hidden="true"><i
+                                    class="far fa-eye"></i></span>
                             <div>
                                 <dt>Dilihat</dt>
                                 <dd>{{ number_format($loker->views) }} kali</dd>

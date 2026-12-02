@@ -12,6 +12,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class LokerApplyController extends Controller
@@ -75,12 +76,12 @@ class LokerApplyController extends Controller
             ->latest('id')
             ->first();
 
-        if (! $cv) {
+        if (! $cv && ! $application->cv_file_path) {
             return Redirect::back()->with('error', 'CV khusus lamaran tidak ditemukan.');
         }
 
         try {
-            Mail::to($recipient)->send(new ApplicationSubmittedMail($cv, $loker));
+            Mail::to($recipient)->send(new ApplicationSubmittedMail($application, $cv, $loker));
         } catch (Throwable $exception) {
             report($exception);
 
@@ -112,6 +113,22 @@ class LokerApplyController extends Controller
         return Redirect::back()->with(
             'success',
             "Lamaran diterima server email untuk {$recipient}. Jika belum terlihat, periksa folder Spam/Promosi.",
+        );
+    }
+
+    public function downloadCv(int $id)
+    {
+        $application = LokerApply::findOrFail($id);
+
+        abort_unless(
+            $application->cv_file_path && Storage::disk('local')->exists($application->cv_file_path),
+            404,
+        );
+
+        return Storage::disk('local')->download(
+            $application->cv_file_path,
+            $application->cv_original_name ?: basename($application->cv_file_path),
+            ['Content-Type' => $application->cv_mime_type ?: 'application/octet-stream'],
         );
     }
 
