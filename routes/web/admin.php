@@ -194,6 +194,10 @@ Route::middleware([IsAdminRoot::class])->group(function () {
         ->middleware('admin.panel')
         ->whereNumber('id')
         ->name('apply.send');
+    Route::get('/admin/apply/{id}/cv/preview', [LokerApplicationController::class, 'previewCv'])
+        ->middleware('admin.panel')
+        ->whereNumber('id')
+        ->name('apply.cv.preview');
     Route::get('/admin/apply/{id}/cv/download', [LokerApplicationController::class, 'downloadCv'])
         ->middleware('admin.panel')
         ->whereNumber('id')

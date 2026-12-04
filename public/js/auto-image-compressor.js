@@ -2,8 +2,8 @@
     'use strict';
 
     var DEFAULT_MAX_BYTES = 1024 * 1024;
-    var DEFAULT_DIMENSIONS = [1600, 1280, 1024, 800];
-    var DEFAULT_QUALITIES = [0.82, 0.72, 0.62, 0.52, 0.42];
+    var DEFAULT_DIMENSIONS = [1600, 1280, 1024, 800, 640, 480, 320, 240, 160, 120, 80, 40, 1];
+    var DEFAULT_QUALITIES = [0.82, 0.72, 0.62, 0.52, 0.42, 0.32, 0.22, 0.12, 0.05];
     var inputStates = new WeakMap();
     var formStates = new WeakMap();
 
@@ -25,7 +25,9 @@
         var configured = parseInt(input.getAttribute('data-compress-max-dimension'), 10);
 
         return Number.isFinite(configured) && configured > 0
-            ? [configured, 1280, 1024, 800]
+            ? [configured].concat(DEFAULT_DIMENSIONS.filter(function (dimension) {
+                return dimension < configured;
+            }))
             : DEFAULT_DIMENSIONS;
     }
 

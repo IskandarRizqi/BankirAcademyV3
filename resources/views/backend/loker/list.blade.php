@@ -130,11 +130,11 @@
                                                 <i class="bx bx-show me-1"></i> Detail
                                             </button>
                                              @if ($v->cv_file_path)
-                                                 <a class="btn btn-outline-info btn-sm rounded-2 me-1 d-inline-flex align-items-center"
-                                                     href="{{ route('apply.cv.download', $v->id) }}" target="_blank"
-                                                     rel="noopener" title="Download CV pelamar">
-                                                     <i class="bx bx-file me-1"></i> CV
-                                                 </a>
+                                                  <a class="btn btn-outline-info btn-sm rounded-2 me-1 d-inline-flex align-items-center"
+                                                      href="{{ route('apply.cv.preview', $v->id) }}" target="_blank"
+                                                      rel="noopener" title="Preview CV pelamar">
+                                                      <i class="bx bx-file me-1"></i> CV
+                                                  </a>
                                              @elseif ($v->application_cv_id)
                                                  <a class="btn btn-outline-info btn-sm rounded-2 me-1 d-inline-flex align-items-center"
                                                      href="{{ route('cvats.pdf', $v->application_cv_id) }}" target="_blank"

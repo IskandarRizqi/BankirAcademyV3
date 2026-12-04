@@ -235,11 +235,11 @@
                                 <div class="form-group">
                                     <label for="filClassesImage">Banner Loker</label>
                                     <input type="file" name="filClassesImage" id="filClassesImage" class="form-control-file"
-                                        accept="image/jpeg,image/png,image/webp" data-compress-max-bytes="1048576"
+                                        accept="image/jpeg,image/png,image/webp" data-compress-max-bytes="1048575"
                                         data-compression-status="#loker_image_compression_status"
                                         data-compression-preview="#loker_image_preview"
                                         data-compression-preview-container="#loker_image_preview_wrapper">
-                                    <small class="form-text text-muted">JPG, PNG, atau WEBP. Gambar akan dikompres otomatis maksimal 1 MB.</small>
+                                    <small class="form-text text-muted">JPG, PNG, atau WEBP. Gambar akan dikompres otomatis hingga di bawah 1 MB.</small>
                                     <small id="loker_image_compression_status" class="form-text text-muted" aria-live="polite"></small>
                                     <div id="loker_image_preview_wrapper" class="mt-2" style="display: none;">
                                         <img id="loker_image_preview" src="" alt="Preview banner loker"

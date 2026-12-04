@@ -108,7 +108,8 @@ class LokerApplyController extends Controller
             'sent_at' => now(),
             'send_error' => null,
         ]);
-        $cv->update(['status' => 1]);
+        // Upload CV custom tidak membuat snapshot LamaranModel.
+        $cv?->update(['status' => 1]);
 
         return Redirect::back()->with(
             'success',
@@ -130,6 +131,34 @@ class LokerApplyController extends Controller
             $application->cv_original_name ?: basename($application->cv_file_path),
             ['Content-Type' => $application->cv_mime_type ?: 'application/octet-stream'],
         );
+    }
+
+    public function previewCv(int $id)
+    {
+        $application = LokerApply::findOrFail($id);
+
+        abort_unless(
+            $application->cv_file_path && Storage::disk('local')->exists($application->cv_file_path),
+            404,
+        );
+
+        $path = Storage::disk('local')->path($application->cv_file_path);
+        $fileName = $application->cv_original_name ?: basename($application->cv_file_path);
+        $mimeType = $application->cv_mime_type ?: Storage::disk('local')->mimeType($application->cv_file_path);
+        $isPdf = strtolower((string) $mimeType) === 'application/pdf'
+            || strtolower(pathinfo($fileName, PATHINFO_EXTENSION)) === 'pdf';
+
+        if ($isPdf) {
+            return response()->file($path, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="'.addcslashes($fileName, '\\"').'"',
+            ]);
+        }
+
+        return view('backend.loker.cv-preview', [
+            'fileName' => $fileName,
+            'downloadUrl' => route('apply.cv.download', $application->id),
+        ]);
     }
 
     public function rejectApplication(Request $request, int $id)

@@ -83,7 +83,7 @@
                 </tr>
                 <tr>
                     <td>Email Pelamar</td>
-                    <td>{{ $applicant->user->email ?? '-' }}</td>
+                    <td>{{ optional($applicant?->user)->email ?: ($application->user->email ?? '-') }}</td>
                 </tr>
                 <tr>
                     <td>Nomor Telepon</td>
