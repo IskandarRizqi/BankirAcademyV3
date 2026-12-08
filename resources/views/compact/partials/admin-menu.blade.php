@@ -80,6 +80,11 @@
         <span class="nav-icon">{!! $icons['list'] !!}</span>
         <span>Generate Artikel</span>
     </a>
+    <a href="{{ route('articles.api-docs') }}"
+        class="nav-item-link {{ request()->routeIs('articles.api-docs') ? 'active' : '' }}">
+        <span class="nav-icon">{!! $icons['file'] !!}</span>
+        <span>Dokumentasi API Artikel</span>
+    </a>
     <a href="{{ route('admin.news.index') }}"
         class="nav-item-link {{ request()->routeIs('admin.news.*') ? 'active' : '' }}">
         <span class="nav-icon">{!! $icons['file'] !!}</span>

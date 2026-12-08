@@ -32,6 +32,11 @@ class ArticleGeneratorController extends Controller
         return view('articles.create', compact('articles', 'stats'));
     }
 
+    public function apiDocumentation()
+    {
+        return view('docs.api-article');
+    }
+
     public function apiIndex(): JsonResponse
     {
         // Mengambil artikel dengan status 1 dan mengurutkannya dari yang terbaru
@@ -198,7 +203,7 @@ class ArticleGeneratorController extends Controller
     public function storeFromN8n(Request $request)
     {
         $validated = $request->validate([
-            'keyword_id' => 'nullable',
+            'keyword_id' => 'nullable|integer',
             'keyword' => 'required|string',
             'title' => 'required|string',
             'content' => 'required',
@@ -218,27 +223,37 @@ class ArticleGeneratorController extends Controller
             'meta_description' => $validated['meta_description'],
             'meta_keywords' => $validated['meta_keywords'],
             'slug' => $validated['slug'],
+            'status' => 1,
             'image_url' => $isDataUri ? null : $image,
             'image_base64' => $image,
         ]);
 
-        // Update counter keyword
-        if (! empty($validated['keyword_id'])) {
-            $kw = Keyword::find($validated['keyword_id']);
-            if ($kw) {
-                $newCount = $kw->articles_count + 1;
+        // Keyword ID is optional; use the keyword text for tracking when it is omitted.
+        $kw = ! empty($validated['keyword_id'])
+            ? Keyword::find($validated['keyword_id'])
+            : Keyword::where('keyword', $validated['keyword'])->first();
 
-                $kw->update([
-                    'articles_count' => $newCount,
-                    'status' => ($newCount >= 5) ? 'completed' : 'processing',
-                    'used_at' => now(),
-                ]);
-            }
+        if ($kw) {
+            $newCount = $kw->articles_count + 1;
+
+            $kw->update([
+                'articles_count' => $newCount,
+                'status' => ($newCount >= 5) ? 'completed' : 'processing',
+                'used_at' => now(),
+                'last_used_at' => now(),
+            ]);
         }
+
+        $this->regenerateSitemap();
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Artikel berhasil disimpan ke Database Laravel',
+            'message' => 'Artikel berhasil disimpan dan dipublikasikan otomatis',
+            'data' => [
+                'id' => $article->id,
+                'slug' => $article->slug,
+                'status' => 'published',
+            ],
         ], 201);
     }
 

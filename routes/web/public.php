@@ -31,6 +31,8 @@ Route::get('/robots.txt', function () {
         ['Content-Type' => 'text/plain']
     );
 });
+Route::get('/docs/api/article', [ArticleGeneratorController::class, 'apiDocumentation'])
+    ->name('articles.api-docs');
 Route::get('/artikel', [ArticleGeneratorController::class, 'publicIndex'])
     ->middleware('visitor')
     ->name('frontend.articles.index');
