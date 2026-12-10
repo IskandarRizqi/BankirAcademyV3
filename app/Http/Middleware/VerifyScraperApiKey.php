@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class VerifyScraperApiKey
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $scope = 'loker'): Response
     {
         $plainTextKey = $request->header('X-Scraper-Api-Key');
 
@@ -25,6 +25,7 @@ class VerifyScraperApiKey
 
         // Cari key yang aktif di database
         $apiKey = ScraperApiKey::where('key_hash', $hashedKey)
+            ->where('scope', $scope)
             ->where('is_active', true)
             ->first();
 

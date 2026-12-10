@@ -9,20 +9,31 @@ use Illuminate\Support\Str;
 
 class ScraperApiKeyController extends Controller
 {
-    public function index()
+    private const SCOPES = ['loker', 'article'];
+
+    public function index(string $scope = 'loker')
     {
-        $apiKeys = ScraperApiKey::latest()->paginate(10);
+        $this->ensureScope($scope);
+
+        $apiKeys = ScraperApiKey::where('scope', $scope)->latest()->paginate(10);
+
+        if ($scope === 'article') {
+            return view('docs.api-key-manager', compact('apiKeys', 'scope'));
+        }
+
         return view('docs.api-loker', compact('apiKeys'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, string $scope = 'loker')
     {
+        $this->ensureScope($scope);
+
         $request->validate([
             'name' => 'required|string|max:255',
         ]);
 
         // Generate plain text key (hanya ditampilkan 1x saat sukses)
-        $plainTextKey = 'scr_live_' . Str::random(32);
+        $plainTextKey = ($scope === 'article' ? 'article_live_' : 'scr_live_') . Str::random(32);
 
         // Hash SHA-256 untuk disimpan ke Database
         $keyHash = hash('sha256', $plainTextKey);
@@ -30,6 +41,7 @@ class ScraperApiKeyController extends Controller
 
         ScraperApiKey::create([
             'name'       => $request->name,
+            'scope'      => $scope,
             'key_hash'   => $keyHash,
             'key_prefix' => $keyPrefix,
             'is_active'  => true,
@@ -42,8 +54,10 @@ class ScraperApiKeyController extends Controller
         ]);
     }
 
-    public function toggleStatus(ScraperApiKey $apiKey)
+    public function toggleStatus(ScraperApiKey $apiKey, string $scope = 'loker')
     {
+        $this->ensureKeyScope($apiKey, $scope);
+
         $apiKey->update([
             'is_active' => !$apiKey->is_active
         ]);
@@ -52,9 +66,22 @@ class ScraperApiKeyController extends Controller
         return redirect()->back()->with('success', "API Key '{$apiKey->name}' berhasil {$status}.");
     }
 
-    public function destroy(ScraperApiKey $apiKey)
+    public function destroy(ScraperApiKey $apiKey, string $scope = 'loker')
     {
+        $this->ensureKeyScope($apiKey, $scope);
+
         $apiKey->delete();
         return redirect()->back()->with('success', 'API Key berhasil dihapus.');
+    }
+
+    private function ensureScope(string $scope): void
+    {
+        abort_unless(in_array($scope, self::SCOPES, true), 404);
+    }
+
+    private function ensureKeyScope(ScraperApiKey $apiKey, string $scope): void
+    {
+        $this->ensureScope($scope);
+        abort_unless($apiKey->scope === $scope, 404);
     }
 }

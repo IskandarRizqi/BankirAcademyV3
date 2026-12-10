@@ -21,6 +21,30 @@
     <priority>0.8</priority>
             </url>
     <url>
+    <loc>http://localhost:8000/artikel/mcp-rag-menghubungkan-ai-data-tools</loc>
+    <lastmod>2026-12-08T15:24:04+07:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+            </url>
+    <url>
+    <loc>http://localhost:8000/artikel/erp-mengintegrasikan-proses-bisnis-efisien</loc>
+    <lastmod>2026-12-08T11:37:35+07:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+            </url>
+    <url>
+    <loc>http://localhost:8000/artikel/cyber-security-panduan-dasar-melindungi-data-dan-aktivitas-digital</loc>
+    <lastmod>2026-12-08T11:32:33+07:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+            </url>
+    <url>
+    <loc>http://localhost:8000/artikel/pentingnya-belajar-ai-bagi-mahasiswa-di-era-digital</loc>
+    <lastmod>2026-12-08T11:23:38+07:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+            </url>
+    <url>
     <loc>http://localhost:8000/berita/test</loc>
     <lastmod>2026-11-11T09:10:54+07:00</lastmod>
     <changefreq>weekly</changefreq>
@@ -28,7 +52,7 @@
             </url>
     <url>
     <loc>http://localhost:8000/member/loker/8</loc>
-    <lastmod>2026-12-03T14:56:01+07:00</lastmod>
+    <lastmod>2026-12-03T14:57:33+07:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>

@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\AksesByIpAddress;
+use App\Http\Middleware\VerifyArticleApiKey;
+use App\Http\Middleware\VerifyScraperApiKey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -71,6 +73,36 @@ class RouteArchitectureTest extends TestCase
             $this->assertNotContains('auth', $route->gatherMiddleware(), $name.' must be public');
             $this->assertNotContains(AksesByIpAddress::class, $route->gatherMiddleware(), $name.' must not require IP whitelist');
         }
+    }
+
+    public function test_article_ingestion_requires_scraper_api_key(): void
+    {
+        $route = Route::getRoutes()->match(
+            Request::create('/api/articles/store-n8n', 'POST')
+        );
+
+        $this->assertContains(VerifyArticleApiKey::class, $route->gatherMiddleware());
+        $this->assertContains('throttle:60,1', $route->gatherMiddleware());
+    }
+
+    public function test_article_ingestion_rejects_missing_api_key(): void
+    {
+        $this->postJson('/api/articles/store-n8n')
+            ->assertUnauthorized()
+            ->assertJson([
+                'success' => false,
+                'message' => 'Unauthorized. Missing API Key.',
+            ]);
+    }
+
+    public function test_loker_ingestion_keeps_its_separate_api_key_middleware(): void
+    {
+        $route = Route::getRoutes()->match(
+            Request::create('/api/v1/scraper/loker-draft', 'POST')
+        );
+
+        $this->assertContains(VerifyScraperApiKey::class, $route->gatherMiddleware());
+        $this->assertNotContains(VerifyArticleApiKey::class, $route->gatherMiddleware());
     }
 
     public function test_mobile_dashboard_and_payments_use_mobile_access_boundary(): void

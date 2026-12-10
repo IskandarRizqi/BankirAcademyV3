@@ -141,6 +141,7 @@
                     </div>
                     <pre class="mt-5 overflow-x-auto rounded-xl bg-[#111827] p-5 text-sm leading-6 text-violet-300"><code>curl -X POST "{{ url('/api/upload-article-image') }}" \
   -H "Accept: application/json" \
+  -H "X-Scraper-Api-Key: article_live_your_api_key" \
   -F "image=@./artikel.jpg"</code></pre>
                     <div class="mt-5 grid gap-4 md:grid-cols-2">
                         <div>
@@ -177,6 +178,7 @@
                     <pre class="mt-5 overflow-x-auto rounded-xl bg-[#111827] p-5 text-sm leading-6 text-emerald-300"><code>curl -X POST "{{ url('/api/articles/store-n8n') }}" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
+  -H "X-Scraper-Api-Key: your_api_key" \
   -d '{
     "keyword": "Tips interview bank",
     "title": "7 Tips Interview Bank untuk Calon Bankir",
@@ -238,13 +240,14 @@
                 <p class="text-xs font-bold uppercase tracking-[.16em] text-cyan-300">Sebelum go-live</p>
                 <h2 class="mt-2 text-2xl font-black">Checklist integrasi</h2>
                 <div class="mt-5 grid gap-3 text-sm text-slate-300 sm:grid-cols-2">
+                    <p class="rounded-xl border border-white/10 bg-white/5 p-3">&#10003; Kirim <code class="text-cyan-300">X-Scraper-Api-Key</code> yang aktif pada request simpan artikel.</p>
                     <p class="rounded-xl border border-white/10 bg-white/5 p-3">&#10003; Pastikan workflow mengirim <code class="text-cyan-300">Content-Type: application/json</code>.</p>
                     <p class="rounded-xl border border-white/10 bg-white/5 p-3">&#10003; Kirim <code class="text-cyan-300">keyword</code>; <code class="text-cyan-300">keyword_id</code> boleh dihilangkan.</p>
                     <p class="rounded-xl border border-white/10 bg-white/5 p-3">&#10003; Pastikan <code class="text-cyan-300">slug</code> unik dan URL-friendly.</p>
                     <p class="rounded-xl border border-white/10 bg-white/5 p-3">&#10003; Pastikan response mengembalikan status <code class="text-cyan-300">published</code>.</p>
                 </div>
                 <div class="mt-6 border-t border-white/10 pt-5 text-xs leading-5 text-slate-400">
-                    Catatan keamanan: endpoint artikel otomatis saat ini menggunakan URL internal dan belum meminta API key. Jangan membagikan URL workflow atau payload yang berisi data sensitif. Tambahkan middleware autentikasi sebelum endpoint dibuka untuk pihak eksternal.
+                    Catatan keamanan: endpoint POST artikel memerlukan API key artikel aktif pada header <code class="text-cyan-300">X-Scraper-Api-Key</code>. Buat key dari halaman admin <code class="text-cyan-300">/docs/api/article-key</code>. Key loker tidak dapat digunakan untuk endpoint artikel.
                 </div>
             </section>
         </main>

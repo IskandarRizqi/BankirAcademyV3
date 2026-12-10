@@ -26,7 +26,7 @@ Route::get('/', [HomeController::class, 'index'])
     ->name('frontend.home');
 Route::get('/robots.txt', function () {
     return response(
-        "User-agent: *\nDisallow:\n\nSitemap: ".rtrim(config('app.url'), '/')."/sitemap.xml\n",
+        "User-agent: *\nDisallow:\n\nSitemap: " . rtrim(config('app.url'), '/') . "/sitemap.xml\n",
         200,
         ['Content-Type' => 'text/plain']
     );
@@ -76,7 +76,7 @@ $frontendPages = [
 ];
 
 foreach ($frontendPages as $name => [$uri, $view]) {
-    Route::get('/'.$uri, [BankPageController::class, 'show'])
+    Route::get('/' . $uri, [BankPageController::class, 'show'])
         ->middleware('visitor')
         ->defaults('frontendView', $view)
         ->name($name);

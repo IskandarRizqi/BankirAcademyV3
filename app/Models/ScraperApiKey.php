@@ -8,6 +8,7 @@ class ScraperApiKey extends Model
 {
     protected $fillable = [
         'name',
+        'scope',
         'key_hash',
         'key_prefix',
         'last_used_at',

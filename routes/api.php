@@ -21,6 +21,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\RecentRegistrationController;
 use App\Http\Middleware\AksesByIpAddress;
+use App\Http\Middleware\VerifyArticleApiKey;
 use App\Http\Middleware\VerifyScraperApiKey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -257,9 +258,11 @@ Route::get('/tripay/create', [PembayaranController::class, 'tripaycreate']);
 Route::middleware([VerifyScraperApiKey::class, 'throttle:60,1'])->group(function () {
     Route::post('/v1/scraper/loker-draft', [ScraperIngestionController::class, 'store']);
 });
-Route::post('/upload-article-image', [ArticleGeneratorController::class, 'upload']);
+Route::middleware([VerifyArticleApiKey::class, 'throttle:60,1'])->group(function () {
+    Route::post('/upload-article-image', [ArticleGeneratorController::class, 'upload']);
+    Route::post('/articles/store-n8n', [ArticleGeneratorController::class, 'storeFromN8n']);
+});
 Route::get('/keywords/next', [ArticleGeneratorController::class, 'getNextKeyword']);
-Route::post('/articles/store-n8n', [ArticleGeneratorController::class, 'storeFromN8n']);
 Route::get('/articles', [ArticleGeneratorController::class, 'apiIndex']);
 Route::get('/tripay/ppob', [PembayaranController::class, 'tripayppob']);
 Route::post('/c4/notifikasi', [CheckoutController::class, 'handleDokuTransactionNotification']);

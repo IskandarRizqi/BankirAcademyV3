@@ -90,7 +90,12 @@ Route::middleware([IsAdminRoot::class])->group(function () {
     Route::get('/admin/pembayaran', [AdminPaymentController::class, 'index'])
         ->middleware('admin.panel')
         ->name('admin.payments.index');
-    Route::get('/docs/api/loker', [ScraperApiKeyController::class, 'index'])->name('scraper-keys.index');
+    Route::get('/docs/api/loker', [ScraperApiKeyController::class, 'index'])
+        ->defaults('scope', 'loker')
+        ->name('scraper-keys.index');
+    Route::get('/docs/api/article-key', [ScraperApiKeyController::class, 'index'])
+        ->defaults('scope', 'article')
+        ->name('article-api-keys.index');
     Route::get('/loker-drafts', [LokerDraftController::class, 'index'])->name('lokerdraft.index');
     Route::patch('/loker-drafts/job-platform/toggle', [LokerDraftController::class, 'toggleJobPlatform'])
         ->name('lokerdraft.job-platform.toggle');
@@ -101,9 +106,24 @@ Route::middleware([IsAdminRoot::class])->group(function () {
     Route::delete('/loker-drafts/{id}', [LokerDraftController::class, 'destroy'])->name('lokerdraft.destroy');
     Route::post('/loker-drafts/bulk-delete', [LokerDraftController::class, 'bulkDestroy'])->name('lokerdraft.bulk-destroy');
     Route::get('/loker-drafts/template', [LokerDraftController::class, 'downloadTemplate'])->name('loker-draft.download-template');
-    Route::post('/scraper-keys', [ScraperApiKeyController::class, 'store'])->name('scraper-keys.store');
-    Route::patch('/scraper-keys/{apiKey}/toggle', [ScraperApiKeyController::class, 'toggleStatus'])->name('scraper-keys.toggle');
-    Route::delete('/scraper-keys/{apiKey}', [ScraperApiKeyController::class, 'destroy'])->name('scraper-keys.destroy');
+    Route::post('/scraper-keys', [ScraperApiKeyController::class, 'store'])
+        ->defaults('scope', 'loker')
+        ->name('scraper-keys.store');
+    Route::patch('/scraper-keys/{apiKey}/toggle', [ScraperApiKeyController::class, 'toggleStatus'])
+        ->defaults('scope', 'loker')
+        ->name('scraper-keys.toggle');
+    Route::delete('/scraper-keys/{apiKey}', [ScraperApiKeyController::class, 'destroy'])
+        ->defaults('scope', 'loker')
+        ->name('scraper-keys.destroy');
+    Route::post('/article-api-keys', [ScraperApiKeyController::class, 'store'])
+        ->defaults('scope', 'article')
+        ->name('article-api-keys.store');
+    Route::patch('/article-api-keys/{apiKey}/toggle', [ScraperApiKeyController::class, 'toggleStatus'])
+        ->defaults('scope', 'article')
+        ->name('article-api-keys.toggle');
+    Route::delete('/article-api-keys/{apiKey}', [ScraperApiKeyController::class, 'destroy'])
+        ->defaults('scope', 'article')
+        ->name('article-api-keys.destroy');
     Route::post('/admin/pembayaran/approved', [AdminPaymentController::class, 'approved'])->middleware('admin.panel');
     Route::post('/admin/pembayaran/reject', [AdminPaymentController::class, 'reject'])->middleware('admin.panel');
     Route::post('/admin/pembayaran/certificate', [AdminPaymentController::class, 'publish_certificate'])->middleware('admin.panel');
