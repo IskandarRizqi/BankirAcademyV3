@@ -86,7 +86,7 @@
         <a aria-label="Bankir Academy" class="brand" href="{{ route('frontend.home') }}">
             <img src="{{ asset('bankir-academy-icon.png') }}" alt="logo">
             <span class="brand-copy">
-                <strong>Bankir Academy</strong>
+                <strong>Bankir Academyy</strong>
                 <small>Learning · Talent · Banking Solutions</small>
             </span>
         </a>
