@@ -695,7 +695,6 @@
                                                 </a>
                                                 <form action="#" method="post" id="formdelclasses">@csrf
                                                     @method('DELETE')</form>
-                                                <form action="#" method="get" id="formacclasses">@csrf</form>
                                             </div>
                                         </div>
                                     </td>
@@ -1460,21 +1459,18 @@
         }
 
         function activedClasses(id, s) {
-            swal({
+            Swal.fire({
                 title: 'Are you sure?',
-                text: "You want change status class?",
-                type: 'warning',
+                text: 'You want change status class?',
+                icon: 'warning',
                 showCancelButton: true,
                 confirmButtonText: 'Confirm',
                 padding: '2em'
             }).then(function(result) {
-                if (result.value) {
-                    $('#formacclasses').attr('action', '/admin/classes/activated/' + id + '/' + s);
-                    $('#formacclasses').submit();
-                } else {
-                    $('#formacclasses').attr('action', '#');
+                if (result.isConfirmed) {
+                    window.location.assign(`/admin/classes/activated/${id}/${s}`);
                 }
-            })
+            });
         }
 
         function deleteClasses(id) {

@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class ScraperApiKeyController extends Controller
 {
-    private const SCOPES = ['loker', 'article'];
+    private const SCOPES = ['loker', 'article', 'classes'];
 
     public function index(string $scope = 'loker')
     {
@@ -17,7 +17,7 @@ class ScraperApiKeyController extends Controller
 
         $apiKeys = ScraperApiKey::where('scope', $scope)->latest()->paginate(10);
 
-        if ($scope === 'article') {
+        if (in_array($scope, ['article', 'classes'], true)) {
             return view('docs.api-key-manager', compact('apiKeys', 'scope'));
         }
 
@@ -33,7 +33,12 @@ class ScraperApiKeyController extends Controller
         ]);
 
         // Generate plain text key (hanya ditampilkan 1x saat sukses)
-        $plainTextKey = ($scope === 'article' ? 'article_live_' : 'scr_live_') . Str::random(32);
+        $prefix = match ($scope) {
+            'article' => 'article_live_',
+            'classes' => 'class_live_',
+            default => 'scr_live_',
+        };
+        $plainTextKey = $prefix . Str::random(32);
 
         // Hash SHA-256 untuk disimpan ke Database
         $keyHash = hash('sha256', $plainTextKey);

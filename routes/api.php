@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\AuthController;
+use App\Http\Controllers\API\ClassCreationController;
 use App\Http\Controllers\API\DashboardController;
 use App\Http\Controllers\API\KelasController;
 use App\Http\Controllers\API\LearningController;
@@ -257,6 +258,12 @@ Route::get('/apiberanda', [HomeController::class, 'apiberanda']);
 Route::get('/tripay/create', [PembayaranController::class, 'tripaycreate']);
 Route::middleware([VerifyScraperApiKey::class, 'throttle:60,1'])->group(function () {
     Route::post('/v1/scraper/loker-draft', [ScraperIngestionController::class, 'store']);
+});
+Route::middleware([VerifyScraperApiKey::class.':classes', 'throttle:30,1'])->group(function () {
+    Route::get('/v1/classes/instructors', [ClassCreationController::class, 'instructors'])
+        ->name('api.v1.classes.instructors');
+    Route::post('/v1/classes', [ClassCreationController::class, 'store'])
+        ->name('api.v1.classes.store');
 });
 Route::middleware([VerifyArticleApiKey::class, 'throttle:60,1'])->group(function () {
     Route::post('/upload-article-image', [ArticleGeneratorController::class, 'upload']);

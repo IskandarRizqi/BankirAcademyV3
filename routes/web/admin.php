@@ -96,6 +96,9 @@ Route::middleware([IsAdminRoot::class])->group(function () {
     Route::get('/docs/api/article-key', [ScraperApiKeyController::class, 'index'])
         ->defaults('scope', 'article')
         ->name('article-api-keys.index');
+    Route::get('/docs/api/classes-key', [ScraperApiKeyController::class, 'index'])
+        ->defaults('scope', 'classes')
+        ->name('class-api-keys.index');
     Route::get('/loker-drafts', [LokerDraftController::class, 'index'])->name('lokerdraft.index');
     Route::patch('/loker-drafts/job-platform/toggle', [LokerDraftController::class, 'toggleJobPlatform'])
         ->name('lokerdraft.job-platform.toggle');
@@ -124,6 +127,15 @@ Route::middleware([IsAdminRoot::class])->group(function () {
     Route::delete('/article-api-keys/{apiKey}', [ScraperApiKeyController::class, 'destroy'])
         ->defaults('scope', 'article')
         ->name('article-api-keys.destroy');
+    Route::post('/class-api-keys', [ScraperApiKeyController::class, 'store'])
+        ->defaults('scope', 'classes')
+        ->name('class-api-keys.store');
+    Route::patch('/class-api-keys/{apiKey}/toggle', [ScraperApiKeyController::class, 'toggleStatus'])
+        ->defaults('scope', 'classes')
+        ->name('class-api-keys.toggle');
+    Route::delete('/class-api-keys/{apiKey}', [ScraperApiKeyController::class, 'destroy'])
+        ->defaults('scope', 'classes')
+        ->name('class-api-keys.destroy');
     Route::post('/admin/pembayaran/approved', [AdminPaymentController::class, 'approved'])->middleware('admin.panel');
     Route::post('/admin/pembayaran/reject', [AdminPaymentController::class, 'reject'])->middleware('admin.panel');
     Route::post('/admin/pembayaran/certificate', [AdminPaymentController::class, 'publish_certificate'])->middleware('admin.panel');
