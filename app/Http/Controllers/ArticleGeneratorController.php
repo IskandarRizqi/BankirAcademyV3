@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\Keyword;
 use App\Models\LokerModel;
 use App\Services\SitemapService;
+use App\Services\TelegramArticlePublisher;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,10 @@ use Illuminate\Support\Str;
 
 class ArticleGeneratorController extends Controller
 {
-    public function __construct(private SitemapService $sitemap) {}
+    public function __construct(
+        private SitemapService $sitemap,
+        private TelegramArticlePublisher $telegramArticlePublisher
+    ) {}
 
     public function index()
     {
@@ -228,6 +232,8 @@ class ArticleGeneratorController extends Controller
             'image_base64' => $image,
         ]);
 
+        $this->telegramArticlePublisher->sendPublishedArticle($article);
+
         // Keyword ID is optional; use the keyword text for tracking when it is omitted.
         $kw = ! empty($validated['keyword_id'])
             ? Keyword::find($validated['keyword_id'])
@@ -264,7 +270,13 @@ class ArticleGeneratorController extends Controller
 
     public function publish(Article $article)
     {
+        $wasPublished = (int) $article->status === 1;
         $article->update(['status' => 1]);
+
+        if (! $wasPublished) {
+            $this->telegramArticlePublisher->sendPublishedArticle($article);
+        }
+
         $this->regenerateSitemap();
 
         return back()->with('success', 'Artikel berhasil dipublikasikan!');

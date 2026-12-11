@@ -30,8 +30,9 @@
                 <div class="card-header"><i class="fas fa-images text-primary mr-2"></i>Banner Berita</div>
                 <div class="card-body">
                     <label for="banner_images">Upload Banner {{ $news ? '' : '*' }}</label>
-                    <input id="banner_images" name="banner_images[]" type="file" multiple accept="image/jpeg,image/png,image/webp" class="form-control-file d-block @error('banner_images') is-invalid @enderror">
-                    <small class="news-form-help d-block mt-2">Pilih beberapa gambar sekaligus. JPG, PNG, WEBP, maksimal 5 MB per gambar dan 10 gambar.</small>
+                    <input id="banner_images" name="banner_images[]" type="file" multiple accept="image/jpeg,image/png,image/webp" data-compress-max-bytes="1048575" data-compression-status="#news_image_compression_status" class="form-control-file d-block @error('banner_images') is-invalid @enderror">
+                    <small class="news-form-help d-block mt-2">Pilih beberapa gambar sekaligus. JPG, PNG, atau WEBP. Gambar akan dikompres otomatis hingga di bawah 1 MB per gambar, maksimal 10 gambar.</small>
+                    <small id="news_image_compression_status" class="form-text text-muted" aria-live="polite"></small>
                     <div id="news-upload-preview" class="news-upload-preview"></div>
                     @if ($news && $news->bannerImages->isNotEmpty())
                         <hr><small class="news-form-help d-block mb-2">Banner tersimpan. Centang untuk menghapus.</small>

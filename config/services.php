@@ -49,6 +49,10 @@ return [
         'webhook_url' => env('N8N_WEBHOOK_URL'),
         'webhook_url_loker' => env('N8N_WEBHOOK_URL_LOKER'),
     ],
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'article_chat_id' => env('TELEGRAM_ARTICLE_CHAT_ID'),
+    ],
 
     'visitor_geolocation' => [
         'enabled' => (bool) env('VISITOR_GEOLOCATION_ENABLED', true),
