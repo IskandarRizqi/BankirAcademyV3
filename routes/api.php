@@ -3,6 +3,7 @@
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\ClassCreationController;
 use App\Http\Controllers\API\DashboardController;
+use App\Http\Controllers\API\ExamImportApiController;
 use App\Http\Controllers\API\KelasController;
 use App\Http\Controllers\API\LearningController;
 use App\Http\Controllers\API\LokerController;
@@ -259,6 +260,13 @@ Route::get('/tripay/create', [PembayaranController::class, 'tripaycreate']);
 Route::middleware([VerifyScraperApiKey::class, 'throttle:60,1'])->group(function () {
     Route::post('/v1/scraper/loker-draft', [ScraperIngestionController::class, 'store']);
 });
+Route::middleware([VerifyScraperApiKey::class.':exams', 'throttle:10,1'])
+    ->prefix('v1/exams/import')
+    ->name('api.v1.exams.import.')
+    ->group(function () {
+        Route::post('/preview', [ExamImportApiController::class, 'preview'])->name('preview');
+        Route::post('/confirm', [ExamImportApiController::class, 'confirm'])->name('confirm');
+    });
 Route::middleware([VerifyScraperApiKey::class.':classes', 'throttle:30,1'])->group(function () {
     Route::get('/v1/classes/instructors', [ClassCreationController::class, 'instructors'])
         ->name('api.v1.classes.instructors');

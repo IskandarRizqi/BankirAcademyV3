@@ -96,6 +96,9 @@ Route::middleware([IsAdminRoot::class])->group(function () {
     Route::get('/docs/api/article-key', [ScraperApiKeyController::class, 'index'])
         ->defaults('scope', 'article')
         ->name('article-api-keys.index');
+    Route::get('/docs/api/exams-key', [ScraperApiKeyController::class, 'index'])
+        ->defaults('scope', 'exams')
+        ->name('exam-api-keys.index');
     Route::get('/docs/api/classes-key', [ScraperApiKeyController::class, 'index'])
         ->defaults('scope', 'classes')
         ->name('class-api-keys.index');
@@ -127,6 +130,15 @@ Route::middleware([IsAdminRoot::class])->group(function () {
     Route::delete('/article-api-keys/{apiKey}', [ScraperApiKeyController::class, 'destroy'])
         ->defaults('scope', 'article')
         ->name('article-api-keys.destroy');
+    Route::post('/exam-api-keys', [ScraperApiKeyController::class, 'store'])
+        ->defaults('scope', 'exams')
+        ->name('exam-api-keys.store');
+    Route::patch('/exam-api-keys/{apiKey}/toggle', [ScraperApiKeyController::class, 'toggleStatus'])
+        ->defaults('scope', 'exams')
+        ->name('exam-api-keys.toggle');
+    Route::delete('/exam-api-keys/{apiKey}', [ScraperApiKeyController::class, 'destroy'])
+        ->defaults('scope', 'exams')
+        ->name('exam-api-keys.destroy');
     Route::post('/class-api-keys', [ScraperApiKeyController::class, 'store'])
         ->defaults('scope', 'classes')
         ->name('class-api-keys.store');

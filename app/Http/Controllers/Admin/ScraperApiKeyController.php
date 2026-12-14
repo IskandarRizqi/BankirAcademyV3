@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class ScraperApiKeyController extends Controller
 {
-    private const SCOPES = ['loker', 'article', 'classes'];
+    private const SCOPES = ['loker', 'article', 'classes', 'exams'];
 
     public function index(string $scope = 'loker')
     {
@@ -17,7 +17,7 @@ class ScraperApiKeyController extends Controller
 
         $apiKeys = ScraperApiKey::where('scope', $scope)->latest()->paginate(10);
 
-        if (in_array($scope, ['article', 'classes'], true)) {
+        if (in_array($scope, ['article', 'classes', 'exams'], true)) {
             return view('docs.api-key-manager', compact('apiKeys', 'scope'));
         }
 
@@ -36,6 +36,7 @@ class ScraperApiKeyController extends Controller
         $prefix = match ($scope) {
             'article' => 'article_live_',
             'classes' => 'class_live_',
+            'exams' => 'exam_live_',
             default => 'scr_live_',
         };
         $plainTextKey = $prefix . Str::random(32);

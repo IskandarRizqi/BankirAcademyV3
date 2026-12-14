@@ -1,10 +1,23 @@
+@php
+    $scopeLabel = ['classes' => 'Kelas', 'exams' => 'Exam', 'article' => 'Artikel'][$scope] ?? 'Artikel';
+    $keyRoutePrefix = match ($scope) {
+        'classes' => 'class-api-keys',
+        'exams' => 'exam-api-keys',
+        default => 'article-api-keys',
+    };
+    $documentationUrl = match ($scope) {
+        'classes' => '/docs/api/classes',
+        'exams' => '/docs/api/exams',
+        default => '/docs/api/article',
+    };
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>API Key {{ $scope === 'classes' ? 'Kelas' : 'Artikel' }} - Bankir Academy</title>
+    <title>API Key {{ $scopeLabel }} - Bankir Academy</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
@@ -14,11 +27,11 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-[.16em] text-cyan-700">Admin Panel</p>
-                    <h1 class="mt-2 text-3xl font-black text-slate-950">API Key {{ $scope === 'classes' ? 'Kelas' : 'Artikel' }}</h1>
-                    <p class="mt-2 text-sm text-slate-600">Key ini hanya berlaku untuk endpoint {{ $scope === 'classes' ? 'pembuatan kelas' : 'artikel' }}.</p>
+                    <h1 class="mt-2 text-3xl font-black text-slate-950">API Key {{ $scopeLabel }}</h1>
+                    <p class="mt-2 text-sm text-slate-600">Key ini hanya berlaku untuk endpoint {{ $scopeLabel }}.</p>
                 </div>
-                <a href="{{ url($scope === 'classes' ? '/docs/api/classes' : '/docs/api/article') }}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
-                    Dokumentasi {{ $scope === 'classes' ? 'Kelas' : 'Artikel' }}
+                <a href="{{ url($documentationUrl) }}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+                    Dokumentasi {{ $scopeLabel }}
                 </a>
             </div>
         </header>
@@ -41,15 +54,15 @@
 
         @if (session('new_api_key'))
             <section class="space-y-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-5">
-                <h2 class="font-bold text-amber-900">API Key {{ $scope === 'classes' ? 'Kelas' : 'Artikel' }} berhasil dibuat</h2>
+                <h2 class="font-bold text-amber-900">API Key {{ $scopeLabel }} berhasil dibuat</h2>
                 <p class="text-xs text-amber-800">Salin key ini sekarang. Demi keamanan, key hanya ditampilkan satu kali.</p>
                 <code class="block break-all rounded-lg bg-slate-900 p-4 text-sm text-green-400">{{ session('new_api_key') }}</code>
             </section>
         @endif
 
         <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 class="text-base font-bold text-slate-900">Generate API Key {{ $scope === 'classes' ? 'Kelas' : 'Artikel' }}</h2>
-            <form action="{{ route($scope === 'classes' ? 'class-api-keys.store' : 'article-api-keys.store') }}" method="POST" class="flex flex-col gap-3 sm:flex-row">
+            <h2 class="text-base font-bold text-slate-900">Generate API Key {{ $scopeLabel }}</h2>
+            <form action="{{ route($keyRoutePrefix.'.store') }}" method="POST" class="flex flex-col gap-3 sm:flex-row">
                 @csrf
                 <input type="text" name="name" placeholder="Nama integrasi / workflow" required
                     class="flex-1 rounded-lg border border-slate-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
@@ -61,7 +74,7 @@
 
         <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div class="border-b border-slate-100 bg-slate-50 px-6 py-4">
-                <h2 class="text-sm font-bold text-slate-800">Daftar API Key {{ $scope === 'classes' ? 'Kelas' : 'Artikel' }}</h2>
+                <h2 class="text-sm font-bold text-slate-800">Daftar API Key {{ $scopeLabel }}</h2>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[650px] text-left text-sm">
@@ -88,14 +101,14 @@
                                 </td>
                                 <td class="p-4 text-slate-500">{{ $key->last_used_at ? $key->last_used_at->diffForHumans() : 'Belum pernah' }}</td>
                                 <td class="space-x-2 p-4 text-right">
-                                    <form action="{{ route($scope === 'classes' ? 'class-api-keys.toggle' : 'article-api-keys.toggle', $key->id) }}" method="POST" class="inline-block">
+                                    <form action="{{ route($keyRoutePrefix.'.toggle', $key->id) }}" method="POST" class="inline-block">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="rounded border border-amber-300 px-2.5 py-1 font-semibold text-amber-700">
                                             {{ $key->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                         </button>
                                     </form>
-                                    <form action="{{ route($scope === 'classes' ? 'class-api-keys.destroy' : 'article-api-keys.destroy', $key->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus API key ini?')">
+                                    <form action="{{ route($keyRoutePrefix.'.destroy', $key->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus API key ini?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="rounded border border-red-200 px-2.5 py-1 font-semibold text-red-600">Hapus</button>
@@ -104,7 +117,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="p-6 text-center text-slate-400">Belum ada API key artikel.</td>
+                                <td colspan="5" class="p-6 text-center text-slate-400">Belum ada API key {{ strtolower($scopeLabel) }}.</td>
                             </tr>
                         @endforelse
                     </tbody>

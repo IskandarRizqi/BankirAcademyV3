@@ -34,6 +34,7 @@ Route::get('/robots.txt', function () {
 Route::get('/docs/api/article', [ArticleGeneratorController::class, 'apiDocumentation'])
     ->name('articles.api-docs');
 Route::view('/docs/api/classes', 'docs.api-classes')->name('classes.api-docs');
+Route::view('/docs/api/exams', 'docs.api-exams')->name('exams.api-docs');
 Route::get('/artikel', [ArticleGeneratorController::class, 'publicIndex'])
     ->middleware('visitor')
     ->name('frontend.articles.index');

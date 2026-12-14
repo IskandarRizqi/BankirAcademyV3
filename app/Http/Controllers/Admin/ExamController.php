@@ -8,10 +8,10 @@ use App\Imports\ExamImport;
 use App\Models\ClassesModel;
 use App\Models\ClassExamModel;
 use App\Models\ClassExamSubmissionModel;
+use App\Services\ClassExamImportService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
@@ -53,7 +53,7 @@ class ExamController extends Controller
         return redirect()->route('admin.exams.edit', $exam)->with('success', 'Exam berhasil dibuat.');
     }
 
-    public function import(Request $request)
+    public function import(Request $request, ClassExamImportService $examImportService)
     {
         $request->validate([
             'file_excel' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:10240'],
@@ -74,18 +74,7 @@ class ExamController extends Controller
                 ->with('error', 'File Excel tidak memiliki data soal.');
         }
 
-        DB::transaction(function () use ($exams) {
-            foreach ($exams as $data) {
-                ClassExamModel::create([
-                    'class_id' => $data['class_id'],
-                    'title' => $data['title'],
-                    'description' => $data['description'],
-                    'questions' => $data['questions'],
-                    'public_token' => Str::random(48),
-                    'status' => $data['status'],
-                ]);
-            }
-        });
+        $examImportService->persist($exams);
 
         return redirect()->route('admin.exams.index')->with(
             'success',
