@@ -53,6 +53,12 @@ Route::get('/kegiatan', [NewsController::class, 'activities'])
 Route::get('/kegiatan/{slug}', [NewsController::class, 'activity'])
     ->middleware('visitor')
     ->name('frontend.activities.show');
+Route::get('/informasi', [NewsController::class, 'information'])
+    ->middleware('visitor')
+    ->name('frontend.information.index');
+Route::get('/informasi/{slug}', [NewsController::class, 'informationShow'])
+    ->middleware('visitor')
+    ->name('frontend.information.show');
 Route::get('/pages/page/{id}', [PagesController::class, 'showKelas'])->middleware('visitor');
 Route::get('/pages/about', [PagesController::class, 'showAbout'])->middleware('visitor');
 Route::redirect('/pages/contact', '/kontak-kami', 301);

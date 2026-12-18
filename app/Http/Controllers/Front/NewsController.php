@@ -12,17 +12,28 @@ class NewsController extends Controller
 {
     public function index(Request $request)
     {
-        return $this->indexByCategory($request, News::CATEGORY_NEWS);
+        return redirect()->route('frontend.information.index', array_merge($request->query(), ['tab' => 'news']));
     }
 
     public function activities(Request $request)
     {
-        return $this->indexByCategory($request, News::CATEGORY_ACTIVITY);
+        return redirect()->route('frontend.information.index', array_merge($request->query(), ['tab' => 'activities']));
     }
 
-    private function indexByCategory(Request $request, string $category)
+    public function information(Request $request)
     {
-        $news = News::published()->category($category)
+        $tabs = [
+            'all' => ['label' => 'Semua', 'category' => null],
+            'news' => ['label' => 'Berita', 'category' => News::CATEGORY_NEWS],
+            'activities' => ['label' => 'Galeri Kegiatan', 'category' => News::CATEGORY_ACTIVITY],
+        ];
+        $activeTab = $request->input('tab', 'all');
+        $activeTab = is_string($activeTab) ? $activeTab : 'all';
+        $activeTab = array_key_exists($activeTab, $tabs) ? $activeTab : 'all';
+        $category = $tabs[$activeTab]['category'];
+
+        $news = News::published()
+            ->when($category !== null, fn($query) => $query->category($category))
             ->with('bannerImages')
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->string('search')->toString();
@@ -37,12 +48,11 @@ class NewsController extends Controller
             ->paginate(9)
             ->withQueryString();
 
-        $isActivity = $category === News::CATEGORY_ACTIVITY;
-        $categoryLabel = $isActivity ? 'Kegiatan' : 'Berita';
-        $listingRoute = $isActivity ? 'frontend.activities.index' : 'frontend.news.index';
-        $detailRoute = $isActivity ? 'frontend.activities.show' : 'frontend.news.show';
+        $categoryLabel = 'Informasi';
+        $listingRoute = 'frontend.information.index';
+        $detailRoute = 'frontend.information.show';
 
-        return view('news.index', compact('news', 'category', 'categoryLabel', 'listingRoute', 'detailRoute'));
+        return view('news.index', compact('news', 'category', 'categoryLabel', 'listingRoute', 'detailRoute', 'tabs', 'activeTab'));
     }
 
     public function show(string $slug)
@@ -55,7 +65,27 @@ class NewsController extends Controller
         return $this->showByCategory($slug, News::CATEGORY_ACTIVITY);
     }
 
-    private function showByCategory(string $slug, string $category)
+    public function informationShow(string $slug)
+    {
+        $content = News::published()->where('slug', $slug)->firstOrFail();
+        $tab = $content->category === News::CATEGORY_ACTIVITY ? 'activities' : 'news';
+
+        return $this->showByCategory(
+            $slug,
+            $content->category,
+            'frontend.information.index',
+            'frontend.information.show',
+            ['tab' => $tab],
+        );
+    }
+
+    private function showByCategory(
+        string $slug,
+        string $category,
+        ?string $listingRoute = null,
+        ?string $detailRoute = null,
+        array $listingParameters = [],
+    )
     {
         $news = News::published()->category($category)->with('bannerImages')->where('slug', $slug)->firstOrFail();
         News::whereKey($news->id)->increment('views');
@@ -77,10 +107,10 @@ class NewsController extends Controller
             ->get();
 
         $isActivity = $category === News::CATEGORY_ACTIVITY;
-        $categoryLabel = $isActivity ? 'Kegiatan' : 'Berita';
-        $listingRoute = $isActivity ? 'frontend.activities.index' : 'frontend.news.index';
-        $detailRoute = $isActivity ? 'frontend.activities.show' : 'frontend.news.show';
+        $categoryLabel = $isActivity ? 'Galeri Kegiatan' : 'Berita';
+        $listingRoute ??= $isActivity ? 'frontend.activities.index' : 'frontend.news.index';
+        $detailRoute ??= $isActivity ? 'frontend.activities.show' : 'frontend.news.show';
 
-        return view('news.show', compact('news', 'relatedNews', 'relatedArticles', 'relatedJobs', 'categoryLabel', 'listingRoute', 'detailRoute'));
+        return view('news.show', compact('news', 'relatedNews', 'relatedArticles', 'relatedJobs', 'categoryLabel', 'listingRoute', 'detailRoute', 'listingParameters'));
     }
 }

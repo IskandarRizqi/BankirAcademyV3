@@ -101,7 +101,7 @@
             <a class="sub-link {{ request()->routeIs('admin.news.*') ? 'active' : '' }}"
                 href="{{ route('admin.news.index') }}">Berita</a>
             <a class="sub-link {{ request()->routeIs('admin.activities.*') ? 'active' : '' }}"
-                href="{{ route('admin.activities.index') }}">Kegiatan</a>
+                href="{{ route('admin.activities.index') }}">Galeri Kegiatan</a>
         </div>
     </div>
     <a href="/posting" class="nav-item-link {{ request()->routeIs('admin.manual-class-orders.*') ? 'active' : '' }}">

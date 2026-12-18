@@ -258,7 +258,7 @@ class NewsController extends Controller
 
     private function contentLabel(string $category): string
     {
-        return $category === News::CATEGORY_ACTIVITY ? 'Kegiatan' : 'Berita';
+        return $category === News::CATEGORY_ACTIVITY ? 'Galeri Kegiatan' : 'Berita';
     }
 
     private function adminRoutePrefix(string $category): string

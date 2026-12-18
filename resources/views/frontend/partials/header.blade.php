@@ -2,7 +2,7 @@
     $loginUrl = Auth::check() ? \App\Support\AuthRedirector::pathFor(Auth::user()) : url('/authentikasi/login');
     $homeActive = request()->routeIs('frontend.home');
     $jobsActive = request()->routeIs('membernonanggota.loker.index', 'membernonanggota.loker.show');
-    $informationActive = request()->routeIs('frontend.news.*', 'frontend.activities.*');
+    $informationActive = request()->routeIs('frontend.information.*', 'frontend.news.*', 'frontend.activities.*');
     $articlesActive = request()->routeIs('frontend.articles.*');
     $servicesActive = request()->routeIs('frontend.service.*');
     $talentActive = request()->routeIs('frontend.talent.*');
@@ -114,22 +114,8 @@
                 @if ($homeActive) aria-current="page" @endif>Beranda</a>
             <a @class(['nav-link', 'active' => $jobsActive]) href="{{ route('membernonanggota.loker.index') }}"
                 @if (request()->routeIs('membernonanggota.loker.index')) aria-current="page" @endif>Lowongan Kerja</a>
-            <div class="nav-item">
-                <a @class(['nav-link', 'active' => $informationActive]) href="{{ route('frontend.news.index') }}"
-                    @if ($informationActive) aria-current="page" @endif>Informasi <span class="chevron">▼</span></a>
-                <div class="dropdown">
-                    <a class="drop-link" href="{{ route('frontend.news.index') }}"
-                        @if (request()->routeIs('frontend.news.*')) aria-current="page" @endif>
-                        <span class="drop-icon">▤</span>
-                        <span><strong>Berita</strong><span>Kabar terbaru dan informasi pilihan Bankir Academy.</span></span>
-                    </a>
-                    <a class="drop-link" href="{{ route('frontend.activities.index') }}"
-                        @if (request()->routeIs('frontend.activities.*')) aria-current="page" @endif>
-                        <span class="drop-icon">◎</span>
-                        <span><strong>Kegiatan</strong><span>Dokumentasi kegiatan dan aktivitas Bankir Academy.</span></span>
-                    </a>
-                </div>
-            </div>
+            <a @class(['nav-link', 'active' => $informationActive]) href="{{ route('frontend.information.index') }}"
+                @if ($informationActive) aria-current="page" @endif>Informasi</a>
 
             <div class="nav-item">
                 <a @class(['nav-link', 'active' => $servicesActive]) href="{{ route('frontend.home') }}#layanan">Layanan <span
@@ -264,16 +250,8 @@
             @if (request()->routeIs('frontend.articles.index')) aria-current="page" @endif><span>Artikel</span></a>
     </div>
     <div class="mobile-group">
-        <button @class(['mobile-main', 'active' => $informationActive]) type="button"
-            aria-expanded="{{ $informationActive ? 'true' : 'false' }}">
-            <span>Informasi</span><span aria-hidden="true">{{ $informationActive ? '−' : '＋' }}</span>
-        </button>
-        <div @class(['mobile-sub', 'open' => $informationActive])>
-            <a href="{{ route('frontend.news.index') }}"
-                @if (request()->routeIs('frontend.news.*')) aria-current="page" @endif>Berita</a>
-            <a href="{{ route('frontend.activities.index') }}"
-                @if (request()->routeIs('frontend.activities.*')) aria-current="page" @endif>Kegiatan</a>
-        </div>
+        <a @class(['mobile-main', 'active' => $informationActive]) href="{{ route('frontend.information.index') }}"
+            @if ($informationActive) aria-current="page" @endif><span>Informasi</span></a>
     </div>
     <div class="mobile-group">
         <a @class(['mobile-main', 'active' => $jobsActive]) href="{{ route('membernonanggota.loker.index') }}"

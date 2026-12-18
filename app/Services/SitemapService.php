@@ -24,12 +24,7 @@ class SitemapService
                     ->setPriority(0.8)
             )
             ->add(
-                Url::create(route('frontend.news.index'))
-                    ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
-                    ->setPriority(0.8)
-            )
-            ->add(
-                Url::create(route('frontend.activities.index'))
+                Url::create(route('frontend.information.index'))
                     ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
                     ->setPriority(0.8)
             )
@@ -56,12 +51,8 @@ class SitemapService
             ->latest('updated_at')
             ->get()
             ->each(function (News $news) use ($sitemap): void {
-                $route = $news->category === News::CATEGORY_ACTIVITY
-                    ? 'frontend.activities.show'
-                    : 'frontend.news.show';
-
                 $sitemap->add(
-                    Url::create(route($route, $news->slug))
+                    Url::create(route('frontend.information.show', $news->slug))
                         ->setLastModificationDate($news->updated_at)
                         ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)
                         ->setPriority(0.8)

@@ -506,7 +506,7 @@
                 </div>
                 <div class="news-aside-card">
                     <h2>Jelajahi Bankir Academy</h2><a class="btn btn-primary btn-block"
-                        href="{{ route($listingRoute) }}">Semua {{ strtolower($categoryLabel) }}</a><a
+                        href="{{ route($listingRoute, $listingParameters) }}">Semua {{ strtolower($categoryLabel) }}</a><a
                         class="btn btn-outline-secondary btn-block mb-0" href="{{ route('frontend.articles.index') }}">Baca
                         artikel</a>
                 </div>
