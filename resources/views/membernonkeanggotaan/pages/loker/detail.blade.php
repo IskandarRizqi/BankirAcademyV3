@@ -159,18 +159,19 @@
 
         .loker-detail-heading {
             display: flex;
-            align-items: center;
-            gap: 16px;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 20px;
             padding-bottom: 24px;
             border-bottom: 1px solid #eef0f5;
         }
 
         .loker-detail-logo {
             display: flex;
-            width: min(100%, 280px);
-            aspect-ratio: 16 / 9;
+            width: 100%;
+            aspect-ratio: 16 / 6;
             min-height: 0;
-            flex: 0 1 280px;
+            flex: 0 0 auto;
             align-items: center;
             justify-content: center;
             overflow: hidden;
@@ -609,11 +610,6 @@
 
             .loker-detail-page.loker-detail-page--guest {
                 padding-top: 108px;
-            }
-
-            .loker-detail-heading {
-                align-items: flex-start;
-                flex-direction: column;
             }
 
             .loker-detail-logo {

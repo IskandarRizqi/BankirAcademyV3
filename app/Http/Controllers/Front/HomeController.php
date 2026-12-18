@@ -313,7 +313,13 @@ class HomeController extends Controller
             ->with('bannerImages')
             ->latest('published_at')
             ->latest('id')
-            ->take(5)
+            ->take(6)
+            ->get();
+        $data['activities'] = News::published()->category(News::CATEGORY_ACTIVITY)
+            ->with('bannerImages')
+            ->latest('published_at')
+            ->latest('id')
+            ->take(6)
             ->get();
 
         $data['kelas_populer'] = [];
