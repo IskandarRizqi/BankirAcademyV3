@@ -19,7 +19,8 @@ class NewsController extends Controller
 
     public function index(Request $request)
     {
-        $news = News::with('bannerImages')
+        $category = $this->contentCategory();
+        $news = News::category($category)->with('bannerImages')
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->string('search')->toString();
                 $query->where(function ($query) use ($search) {
@@ -33,26 +34,42 @@ class NewsController extends Controller
             ->withQueryString();
 
         $stats = [
-            'total' => News::count(),
-            'published' => News::where('status', true)->count(),
-            'views' => News::sum('views'),
+            'total' => News::category($category)->count(),
+            'published' => News::category($category)->where('status', true)->count(),
+            'views' => News::category($category)->sum('views'),
         ];
 
-        return view('news.admin.index', compact('news', 'stats'));
+        return view('news.admin.index', [
+            'news' => $news,
+            'stats' => $stats,
+            'category' => $category,
+            'contentLabel' => $this->contentLabel($category),
+            'adminRoutePrefix' => $this->adminRoutePrefix($category),
+            'detailRoute' => $category === News::CATEGORY_ACTIVITY
+                ? 'frontend.activities.show'
+                : 'frontend.news.show',
+        ]);
     }
 
     public function create()
     {
-        return view('news.admin.create');
+        $category = $this->contentCategory();
+
+        return view('news.admin.create', [
+            'category' => $category,
+            'contentLabel' => $this->contentLabel($category),
+            'adminRoutePrefix' => $this->adminRoutePrefix($category),
+        ]);
     }
 
     public function store(Request $request)
     {
+        $category = $this->contentCategory();
         $validated = $this->validateNews($request, true);
         $news = null;
 
         DB::transaction(function () use ($request, $validated, &$news) {
-            $news = News::create($this->newsAttributes($validated));
+            $news = News::create($this->newsAttributes($validated, $this->contentCategory()));
             $this->storeImages($request, $news);
         });
 
@@ -60,23 +77,33 @@ class NewsController extends Controller
             $this->regenerateSitemap();
         }
 
-        return redirect()->route('admin.news.index')->with('success', 'Berita berhasil dibuat.');
+        return redirect()->route($this->adminRoutePrefix($category) . '.index')
+            ->with('success', $this->contentLabel($category) . ' berhasil dibuat.');
     }
 
     public function edit(News $news)
     {
+        $category = $this->contentCategory();
+        $this->ensureCategory($news, $category);
         $news->load('bannerImages');
 
-        return view('news.admin.edit', compact('news'));
+        return view('news.admin.edit', [
+            'news' => $news,
+            'category' => $category,
+            'contentLabel' => $this->contentLabel($category),
+            'adminRoutePrefix' => $this->adminRoutePrefix($category),
+        ]);
     }
 
     public function update(Request $request, News $news)
     {
+        $category = $this->contentCategory();
+        $this->ensureCategory($news, $category);
         $wasPublished = $news->status;
         $validated = $this->validateNews($request);
 
         DB::transaction(function () use ($request, $validated, $news) {
-            $news->update($this->newsAttributes($validated));
+            $news->update($this->newsAttributes($validated, $this->contentCategory()));
 
             $removeIds = collect($request->input('remove_images', []))->map(fn($id) => (int) $id);
             $news->bannerImages()->whereIn('id', $removeIds)->get()->each(function (NewsImage $image) {
@@ -90,27 +117,34 @@ class NewsController extends Controller
             $this->regenerateSitemap();
         }
 
-        return redirect()->route('admin.news.index')->with('success', 'Berita berhasil diperbarui.');
+        return redirect()->route($this->adminRoutePrefix($category) . '.index')
+            ->with('success', $this->contentLabel($category) . ' berhasil diperbarui.');
     }
 
     public function publish(News $news)
     {
+        $category = $this->contentCategory();
+        $this->ensureCategory($news, $category);
         $news->update(['status' => true, 'published_at' => $news->published_at ?? now()]);
         $this->regenerateSitemap();
 
-        return back()->with('success', 'Berita berhasil dipublikasikan.');
+        return back()->with('success', $this->contentLabel($category) . ' berhasil dipublikasikan.');
     }
 
     public function unpublish(News $news)
     {
+        $category = $this->contentCategory();
+        $this->ensureCategory($news, $category);
         $news->update(['status' => false]);
         $this->regenerateSitemap();
 
-        return back()->with('success', 'Berita dipindahkan ke draft.');
+        return back()->with('success', $this->contentLabel($category) . ' dipindahkan ke draft.');
     }
 
     public function destroy(News $news)
     {
+        $category = $this->contentCategory();
+        $this->ensureCategory($news, $category);
         $wasPublished = $news->status;
         $news->load('bannerImages');
         $news->bannerImages->each(fn(NewsImage $image) => $this->deleteImage($image));
@@ -120,7 +154,7 @@ class NewsController extends Controller
             $this->regenerateSitemap();
         }
 
-        return back()->with('success', 'Berita berhasil dihapus.');
+        return back()->with('success', $this->contentLabel($category) . ' berhasil dihapus.');
     }
 
     private function validateNews(Request $request, bool $requireImage = false): array
@@ -143,7 +177,7 @@ class NewsController extends Controller
         return $request->validate($rules);
     }
 
-    private function newsAttributes(array $validated): array
+    private function newsAttributes(array $validated, string $category): array
     {
         $slug = filled($validated['slug'] ?? null) ? Str::slug($validated['slug']) : Str::slug($validated['title']);
         $slug = $this->uniqueSlug($slug);
@@ -152,6 +186,7 @@ class NewsController extends Controller
         return [
             'title' => $validated['title'],
             'slug' => $slug,
+            'category' => $category,
             'excerpt' => $validated['excerpt'] ?? Str::limit(trim(strip_tags($validated['content'])), 240),
             'content' => Purify::clean($validated['content']),
             'meta_title' => $validated['meta_title'] ?? $validated['title'],
@@ -212,5 +247,27 @@ class NewsController extends Controller
         } catch (\Throwable $exception) {
             Log::error('Gagal memperbarui sitemap berita.', ['exception' => $exception]);
         }
+    }
+
+    private function contentCategory(): string
+    {
+        return request()->routeIs('admin.activities.*')
+            ? News::CATEGORY_ACTIVITY
+            : News::CATEGORY_NEWS;
+    }
+
+    private function contentLabel(string $category): string
+    {
+        return $category === News::CATEGORY_ACTIVITY ? 'Kegiatan' : 'Berita';
+    }
+
+    private function adminRoutePrefix(string $category): string
+    {
+        return $category === News::CATEGORY_ACTIVITY ? 'admin.activities' : 'admin.news';
+    }
+
+    private function ensureCategory(News $news, string $category): void
+    {
+        abort_unless($news->category === $category, 404);
     }
 }

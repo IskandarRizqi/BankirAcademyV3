@@ -168,7 +168,8 @@
         .loker-detail-logo {
             display: flex;
             width: min(100%, 280px);
-            min-height: 120px;
+            aspect-ratio: 16 / 9;
+            min-height: 0;
             flex: 0 1 280px;
             align-items: center;
             justify-content: center;
@@ -206,11 +207,9 @@
 
         .loker-detail-logo img {
             display: block;
-            width: auto;
-            height: auto;
-            max-width: 100%;
-            max-height: 260px;
-            object-fit: contain;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             object-position: center;
         }
 
@@ -548,13 +547,14 @@
 
         .loker-image-lightbox__image {
             display: block;
-            width: auto;
+            width: min(94vw, 1200px);
+            aspect-ratio: 16 / 9;
             max-width: min(94vw, 1200px);
             max-height: 86vh;
             border-radius: 10px;
             background: #ffffff;
             box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
-            object-fit: contain;
+            object-fit: cover;
         }
 
         .loker-image-lightbox__caption {
@@ -620,10 +620,6 @@
                 width: 100%;
                 flex-basis: auto;
                 min-height: 0;
-            }
-
-            .loker-detail-logo img {
-                max-height: min(70vw, 320px);
             }
 
             .loker-related-grid {

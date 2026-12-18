@@ -47,6 +47,12 @@ Route::get('/berita', [NewsController::class, 'index'])
 Route::get('/berita/{slug}', [NewsController::class, 'show'])
     ->middleware('visitor')
     ->name('frontend.news.show');
+Route::get('/kegiatan', [NewsController::class, 'activities'])
+    ->middleware('visitor')
+    ->name('frontend.activities.index');
+Route::get('/kegiatan/{slug}', [NewsController::class, 'activity'])
+    ->middleware('visitor')
+    ->name('frontend.activities.show');
 Route::get('/pages/page/{id}', [PagesController::class, 'showKelas'])->middleware('visitor');
 Route::get('/pages/about', [PagesController::class, 'showAbout'])->middleware('visitor');
 Route::redirect('/pages/contact', '/kontak-kami', 301);

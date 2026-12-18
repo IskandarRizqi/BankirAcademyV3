@@ -207,6 +207,8 @@ class VisitorTrackingService
             'frontend.articles.show' => 'Detail Artikel',
             'frontend.news.index' => 'Berita',
             'frontend.news.show' => 'Detail Berita',
+            'frontend.activities.index' => 'Kegiatan',
+            'frontend.activities.show' => 'Detail Kegiatan',
             'frontend.classes.index' => 'Daftar Kelas',
             'frontend.class.landing' => 'Landing Page Kelas',
             'frontend.class.detail' => 'Detail Kelas',

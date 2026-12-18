@@ -176,6 +176,17 @@ Route::middleware([IsAdminRoot::class])->group(function () {
         ->middleware('admin.panel')
         ->names('admin.news')
         ->parameters(['berita' => 'news']);
+    Route::patch('/admin/kegiatan/{news}/publish', [AdminNewsController::class, 'publish'])
+        ->middleware('admin.panel')
+        ->name('admin.activities.publish');
+    Route::patch('/admin/kegiatan/{news}/unpublish', [AdminNewsController::class, 'unpublish'])
+        ->middleware('admin.panel')
+        ->name('admin.activities.unpublish');
+    Route::resource('/admin/kegiatan', AdminNewsController::class)
+        ->except(['show'])
+        ->middleware('admin.panel')
+        ->names('admin.activities')
+        ->parameters(['kegiatan' => 'news']);
 
     Route::get('/admin/order-kelas-manual', [ManualClassOrderController::class, 'index'])
         ->middleware('admin.panel')

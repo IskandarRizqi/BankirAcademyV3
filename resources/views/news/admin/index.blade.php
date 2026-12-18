@@ -1,17 +1,17 @@
 @extends('layouts.compact')
 
-@section('title', 'Kelola Berita')
+@section('title', 'Kelola ' . $contentLabel)
 
 @section('content')
     <div class="news-admin-page">
         <div class="news-admin-heading">
             <div>
                 <span class="news-admin-kicker">Pusat informasi</span>
-                <h1>Kelola Berita</h1>
-                <p>Terbitkan kabar terbaru Bankir Academy dengan struktur konten yang siap dibaca dan dibagikan.</p>
+                <h1>Kelola {{ $contentLabel }}</h1>
+                <p>Terbitkan {{ strtolower($contentLabel) }} terbaru Bankir Academy dengan struktur konten yang siap dibaca dan dibagikan.</p>
             </div>
-            <a href="{{ route('admin.news.create') }}" class="btn btn-primary news-admin-primary">
-                <i class="fas fa-plus mr-1"></i> Tulis Berita
+            <a href="{{ route($adminRoutePrefix . '.create') }}" class="btn btn-primary news-admin-primary">
+                <i class="fas fa-plus mr-1"></i> Tulis {{ $contentLabel }}
             </a>
         </div>
 
@@ -20,16 +20,16 @@
         @endif
 
         <div class="row news-admin-stats">
-            <div class="col-md-4 mb-3"><div class="news-stat"><span>Total berita</span><strong>{{ number_format($stats['total']) }}</strong><small>Draft dan terbit</small></div></div>
+            <div class="col-md-4 mb-3"><div class="news-stat"><span>Total {{ strtolower($contentLabel) }}</span><strong>{{ number_format($stats['total']) }}</strong><small>Draft dan terbit</small></div></div>
             <div class="col-md-4 mb-3"><div class="news-stat news-stat--green"><span>Sudah terbit</span><strong>{{ number_format($stats['published']) }}</strong><small>Tampil untuk publik</small></div></div>
-            <div class="col-md-4 mb-3"><div class="news-stat news-stat--orange"><span>Total dibaca</span><strong>{{ number_format($stats['views']) }}</strong><small>Akumulasi semua berita</small></div></div>
+            <div class="col-md-4 mb-3"><div class="news-stat news-stat--orange"><span>Total dibaca</span><strong>{{ number_format($stats['views']) }}</strong><small>Akumulasi semua {{ strtolower($contentLabel) }}</small></div></div>
         </div>
 
         <div class="card news-admin-card">
             <div class="card-body">
                 <form class="row align-items-end mb-4" method="GET">
                     <div class="col-md-7 mb-3 mb-md-0">
-                        <label for="news-search">Cari berita</label>
+                        <label for="news-search">Cari {{ strtolower($contentLabel) }}</label>
                         <input id="news-search" type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Cari judul atau slug...">
                     </div>
                     <div class="col-md-3 mb-3 mb-md-0">
@@ -45,7 +45,7 @@
 
                 <div class="table-responsive">
                     <table class="table news-admin-table align-middle">
-                        <thead><tr><th>Berita</th><th>Status</th><th>Dibaca</th><th>Diperbarui</th><th class="text-right">Aksi</th></tr></thead>
+                        <thead><tr><th>{{ $contentLabel }}</th><th>Status</th><th>Dibaca</th><th>Diperbarui</th><th class="text-right">Aksi</th></tr></thead>
                         <tbody>
                             @forelse ($news as $item)
                                 <tr>
@@ -56,7 +56,7 @@
                                             @else
                                                 <div class="news-admin-thumb news-admin-thumb--empty"><i class="fas fa-newspaper"></i></div>
                                             @endif
-                                            <div><strong class="d-block">{{ $item->title }}</strong><small class="text-muted">/berita/{{ $item->slug }}</small></div>
+                                            <div><strong class="d-block">{{ $item->title }}</strong><small class="text-muted">/{{ $category === 'activity' ? 'kegiatan' : 'berita' }}/{{ $item->slug }}</small></div>
                                         </div>
                                     </td>
                                     <td><span class="news-status {{ $item->status ? 'news-status--published' : 'news-status--draft' }}">{{ $item->status ? 'Published' : 'Draft' }}</span></td>
@@ -64,17 +64,17 @@
                                     <td class="text-muted">{{ optional($item->updated_at)->format('d M Y H:i') }}</td>
                                     <td class="text-right text-nowrap">
                                         @if ($item->status)
-                                            <a href="{{ route('frontend.news.show', $item->slug) }}" target="_blank" class="btn btn-sm btn-light" title="Lihat"><i class="fas fa-external-link-alt"></i></a>
-                                            <form class="d-inline" action="{{ route('admin.news.unpublish', $item) }}" method="POST">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-warning" title="Jadikan draft"><i class="fas fa-eye-slash"></i></button></form>
+                                            <a href="{{ route($detailRoute, $item->slug) }}" target="_blank" class="btn btn-sm btn-light" title="Lihat"><i class="fas fa-external-link-alt"></i></a>
+                                            <form class="d-inline" action="{{ route($adminRoutePrefix . '.unpublish', $item) }}" method="POST">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-warning" title="Jadikan draft"><i class="fas fa-eye-slash"></i></button></form>
                                         @else
-                                            <form class="d-inline" action="{{ route('admin.news.publish', $item) }}" method="POST">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-success" title="Publish"><i class="fas fa-globe"></i></button></form>
+                                            <form class="d-inline" action="{{ route($adminRoutePrefix . '.publish', $item) }}" method="POST">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-success" title="Publish"><i class="fas fa-globe"></i></button></form>
                                         @endif
-                                        <a href="{{ route('admin.news.edit', $item) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-pen"></i></a>
-                                        <form class="d-inline" action="{{ route('admin.news.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus berita ini?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button></form>
+                                        <a href="{{ route($adminRoutePrefix . '.edit', $item) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-pen"></i></a>
+                                        <form class="d-inline" action="{{ route($adminRoutePrefix . '.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus {{ strtolower($contentLabel) }} ini?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button></form>
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" class="text-center py-5 text-muted">Belum ada berita. Mulai dari tombol <strong>Tulis Berita</strong>.</td></tr>
+                                <tr><td colspan="5" class="text-center py-5 text-muted">Belum ada {{ strtolower($contentLabel) }}. Mulai dari tombol <strong>Tulis {{ $contentLabel }}</strong>.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

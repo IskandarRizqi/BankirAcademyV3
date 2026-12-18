@@ -35,6 +35,7 @@
         button.addEventListener('click', () => {
             const sub = button.nextElementSibling;
             const open = sub.classList.toggle('open');
+            button.setAttribute('aria-expanded', String(open));
             button.querySelector('span:last-child').textContent = open ? '−' : '＋';
         });
     });
@@ -48,32 +49,4 @@
         });
     });
 
-    const sections = document.querySelectorAll('main section[id]');
-    const navLinks = document.querySelectorAll(
-        '.desktop-nav > a.nav-link, .desktop-nav > .nav-item > a.nav-link',
-    );
-
-    if ('IntersectionObserver' in window && sections.length && navLinks.length) {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-
-                navLinks.forEach((link) => link.classList.remove('active'));
-                const id = entry.target.id;
-                const direct = document.querySelector(`.desktop-nav a[href="#${id}"]`);
-                if (direct) direct.classList.add('active');
-                if (['banking-solution', 'capacity-building', 'banking-talent', 'lms', 'inovasi', 'csr', 'layanan', 'innovation-lab'].includes(id)) {
-                    document.querySelector('.desktop-nav a[href="#layanan"]')?.classList.add('active');
-                }
-                if (id === 'talent-solutions') {
-                    document.querySelector('.desktop-nav a[href="#talent-solutions"]')?.classList.add('active');
-                }
-                if (id === 'foundations') {
-                    document.querySelector('.desktop-nav a[href="#foundations"]')?.classList.add('active');
-                }
-            });
-        }, { rootMargin: '-35% 0px -55% 0px' });
-
-        sections.forEach((section) => observer.observe(section));
-    }
 }());

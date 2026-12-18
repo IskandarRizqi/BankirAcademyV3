@@ -309,7 +309,7 @@ class HomeController extends Controller
             }
         }
         $data['categori'] = ClassesModel::groupBy('category')->pluck('category')->toArray();
-        $data['news'] = News::published()
+        $data['news'] = News::published()->category(News::CATEGORY_NEWS)
             ->with('bannerImages')
             ->latest('published_at')
             ->latest('id')

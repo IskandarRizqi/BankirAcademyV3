@@ -1,13 +1,13 @@
 @extends('layouts.appfrontend')
 
-@section('page-title', 'Berita Bankir Academy | Informasi Terbaru')
-@section('page-description', 'Baca berita, kabar terbaru, dan informasi terpilih dari Bankir Academy untuk ekosistem perbankan Indonesia.')
-@section('page-url', route('frontend.news.index'))
+@section('page-title', $categoryLabel . ' Bankir Academy | Informasi Terbaru')
+@section('page-description', 'Baca ' . strtolower($categoryLabel) . ' dan informasi terpilih dari Bankir Academy untuk ekosistem perbankan Indonesia.')
+@section('page-url', route($listingRoute))
 
 @section('head')
     <meta name="robots" content="index, follow">
     <script type="application/ld+json">
-        {!! json_encode(['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => 'Berita Bankir Academy', 'url' => route('frontend.news.index'), 'description' => 'Berita terbaru Bankir Academy.'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+        {!! json_encode(['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $categoryLabel . ' Bankir Academy', 'url' => route($listingRoute), 'description' => $categoryLabel . ' terbaru Bankir Academy.'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
     </script>
 @endsection
 
@@ -18,11 +18,11 @@
     <section class="news-list-page">
         <div class="container">
             <div class="news-list-hero">
-                <span class="news-list-kicker">Bankir Academy Newsroom</span>
+                <span class="news-list-kicker">Bankir Academy {{ $categoryLabel }}</span>
                 <h1>Kabar yang membantu Anda melangkah lebih jauh.</h1>
                 <p>Ikuti informasi dan cerita terbaru seputar pembelajaran, talenta, karier, dan ekosistem perbankan.</p>
-                <form class="news-search" action="{{ route('frontend.news.index') }}" method="GET">
-                    <input type="search" name="search" value="{{ request('search') }}" placeholder="Cari berita..." aria-label="Cari berita">
+                <form class="news-search" action="{{ route($listingRoute) }}" method="GET">
+                    <input type="search" name="search" value="{{ request('search') }}" placeholder="Cari {{ strtolower($categoryLabel) }}..." aria-label="Cari {{ strtolower($categoryLabel) }}">
                     <button type="submit">Cari</button>
                 </form>
             </div>
@@ -32,21 +32,21 @@
                     @foreach ($news as $item)
                         @php($image = $item->bannerImages->first())
                         <article class="news-card">
-                            <a href="{{ route('frontend.news.show', $item->slug) }}" class="news-card-media" aria-label="Baca {{ $item->title }}">
+                            <a href="{{ route($detailRoute, $item->slug) }}" class="news-card-media" aria-label="Baca {{ $item->title }}">
                                 @if ($image)<img src="{{ $image->url }}" alt="{{ $item->title }}" loading="lazy">@else<div class="news-card-media--empty h-100"><i class="far fa-newspaper"></i></div>@endif
                             </a>
                             <div class="news-card-body">
                                 <time class="news-card-date" datetime="{{ optional($item->published_at ?? $item->created_at)->toDateString() }}">{{ optional($item->published_at ?? $item->created_at)->translatedFormat('d F Y') }}</time>
-                                <h2><a href="{{ route('frontend.news.show', $item->slug) }}" class="text-reset text-decoration-none">{{ $item->title }}</a></h2>
+                                <h2><a href="{{ route($detailRoute, $item->slug) }}" class="text-reset text-decoration-none">{{ $item->title }}</a></h2>
                                 <p class="news-card-excerpt">{{ $item->excerpt }}</p>
-                                <a class="news-card-link" href="{{ route('frontend.news.show', $item->slug) }}">Baca berita <span aria-hidden="true">&rarr;</span></a>
+                                <a class="news-card-link" href="{{ route($detailRoute, $item->slug) }}">Baca {{ strtolower($categoryLabel) }} <span aria-hidden="true">&rarr;</span></a>
                             </div>
                         </article>
                     @endforeach
                 </div>
                 <div class="news-pagination">{{ $news->links() }}</div>
             @else
-                <div class="news-empty"><i class="far fa-newspaper fa-2x mb-3"></i><h2>Berita belum ditemukan</h2><p>{{ request('search') ? 'Coba gunakan kata kunci lain.' : 'Berita yang sudah dipublikasikan akan muncul di sini.' }}</p></div>
+                <div class="news-empty"><i class="far fa-newspaper fa-2x mb-3"></i><h2>{{ $categoryLabel }} belum ditemukan</h2><p>{{ request('search') ? 'Coba gunakan kata kunci lain.' : $categoryLabel . ' yang sudah dipublikasikan akan muncul di sini.' }}</p></div>
             @endif
         </div>
     </section>

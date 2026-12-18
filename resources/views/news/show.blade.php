@@ -1,7 +1,7 @@
 @extends('layouts.appfrontend')
 
 @php
-    $canonicalUrl = route('frontend.news.show', $news->slug);
+    $canonicalUrl = route($detailRoute, $news->slug);
     $description = trim((string) ($news->meta_description ?: $news->excerpt));
     $description = $description ?: \Illuminate\Support\Str::limit(trim(strip_tags($news->content)), 160);
     $coverImage = $news->bannerImages->first();
@@ -420,7 +420,7 @@
     <section class="news-detail-page">
         <div class="container news-detail-layout">
             <article class="news-detail-main">
-                <span class="news-detail-kicker">Berita Bankir Academy</span>
+                <span class="news-detail-kicker">{{ $categoryLabel }} Bankir Academy</span>
                 <h1 style="font-size: clamp(24px, 5vw, 42px);">{{ $news->title }}</h1>
                 <div class="news-detail-meta"><span><i
                             class="far fa-calendar-alt mr-1"></i>{{ optional($news->published_at ?? $news->created_at)->translatedFormat('d F Y') }}</span><span><i
@@ -458,7 +458,7 @@
                             @include('news.partials.inline-related')
                         @endif
                     @empty
-                        <p>Konten berita belum tersedia.</p>
+                        <p>Konten {{ strtolower($categoryLabel) }} belum tersedia.</p>
                     @endforelse
                     @if (count($contentParts) > 0 && $insertAt > count($contentParts))
                         @include('news.partials.inline-related')
@@ -467,7 +467,7 @@
 
                 @include('frontend.partials.cv-ats-cta')
 
-                <div class="news-share"><span class="news-share__label">Bagikan berita ini</span>
+                <div class="news-share"><span class="news-share__label">Bagikan {{ strtolower($categoryLabel) }} ini</span>
                     <div class="news-share__actions"><button type="button"
                             class="news-share__button news-share__button--copy" data-copy-news-link title="Salin tautan"><i
                                 class="fas fa-link"></i></button><a class="news-share__button news-share__button--wa"
@@ -491,9 +491,9 @@
 
             <aside class="news-aside">
                 <div class="news-aside-card">
-                    <h2>Berita lainnya</h2>
+                    <h2>{{ $categoryLabel }} lainnya</h2>
                     @forelse ($relatedNews as $item)
-                        <a class="news-aside-item" href="{{ route('frontend.news.show', $item->slug) }}">
+                        <a class="news-aside-item" href="{{ route($detailRoute, $item->slug) }}">
                             @if ($item->bannerImages->first())
                                 <img class="news-aside-item__image" src="{{ $item->bannerImages->first()->url }}"
                                 alt="">@else<div class="news-aside-item__image"></div>
@@ -501,12 +501,12 @@
                             <div>
                                 <strong>{{ $item->title }}</strong><small>{{ optional($item->published_at)->translatedFormat('d M Y') }}</small>
                             </div>
-                    </a>@empty<p class="text-muted small">Belum ada berita lain.</p>
+                    </a>@empty<p class="text-muted small">Belum ada {{ strtolower($categoryLabel) }} lain.</p>
                     @endforelse
                 </div>
                 <div class="news-aside-card">
                     <h2>Jelajahi Bankir Academy</h2><a class="btn btn-primary btn-block"
-                        href="{{ route('frontend.news.index') }}">Semua berita</a><a
+                        href="{{ route($listingRoute) }}">Semua {{ strtolower($categoryLabel) }}</a><a
                         class="btn btn-outline-secondary btn-block mb-0" href="{{ route('frontend.articles.index') }}">Baca
                         artikel</a>
                 </div>

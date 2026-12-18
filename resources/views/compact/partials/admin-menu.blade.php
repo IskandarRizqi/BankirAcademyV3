@@ -85,11 +85,25 @@
         <span class="nav-icon">{!! $icons['file'] !!}</span>
         <span>Dokumentasi API Artikel</span>
     </a>
-    <a href="{{ route('admin.news.index') }}"
-        class="nav-item-link {{ request()->routeIs('admin.news.*') ? 'active' : '' }}">
-        <span class="nav-icon">{!! $icons['file'] !!}</span>
-        <span>Berita</span>
-    </a>
+    <div class="menu {{ request()->routeIs('admin.news.*', 'admin.activities.*') ? 'submenu-open' : '' }}">
+        <a href="javascript:void(0);"
+            class="nav-item-link {{ request()->routeIs('admin.news.*', 'admin.activities.*') ? 'active' : '' }}"
+            onclick="this.closest('.menu').classList.toggle('submenu-open')">
+            <span class="nav-icon">{!! $icons['file'] !!}</span>
+            <span>Informasi</span>
+            <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </a>
+        <div class="submenu-panel" id="information">
+            <a class="sub-link {{ request()->routeIs('admin.news.*') ? 'active' : '' }}"
+                href="{{ route('admin.news.index') }}">Berita</a>
+            <a class="sub-link {{ request()->routeIs('admin.activities.*') ? 'active' : '' }}"
+                href="{{ route('admin.activities.index') }}">Kegiatan</a>
+        </div>
+    </div>
     <a href="/posting" class="nav-item-link {{ request()->routeIs('admin.manual-class-orders.*') ? 'active' : '' }}">
         <span class="nav-icon">{!! $icons['bar-chart-2'] !!}</span>
         <span>Posting</span>

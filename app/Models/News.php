@@ -10,11 +10,15 @@ class News extends Model
 {
     use HasFactory;
 
+    public const CATEGORY_NEWS = 'news';
+    public const CATEGORY_ACTIVITY = 'activity';
+
     protected $table = 'news';
 
     protected $fillable = [
         'title',
         'slug',
+        'category',
         'excerpt',
         'content',
         'meta_title',
@@ -42,5 +46,10 @@ class News extends Model
             ->where(function ($query) {
                 $query->whereNull('published_at')->orWhere('published_at', '<=', now());
             });
+    }
+
+    public function scopeCategory($query, string $category)
+    {
+        return $query->where('category', $category);
     }
 }
