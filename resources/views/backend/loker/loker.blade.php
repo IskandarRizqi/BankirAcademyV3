@@ -284,14 +284,9 @@
                             <div class="col-lg-2 mb-3 loker-field-skill">
                                 <div class="form-group">
                                     <label for="loker_skill">Skill</label>
-                                    <select name="loker_skill[]" id="loker_skill" class="form-control select2" multiple
-                                        style="width: 100%;">
-                                        @if ($lokerskill && isset($lokerskill[0]))
-                                            @foreach (json_decode($lokerskill[0]) as $va)
-                                                <option value="{{ $va }}">{{ $va }}</option>
-                                            @endforeach
-                                        @endif
-                                    </select>
+                                    <input type="text" name="loker_skill" id="loker_skill" class="form-control"
+                                        placeholder="Contoh: SQL, Excel, Analisis Kredit">
+                                    <small class="form-text text-muted">Pisahkan beberapa skill dengan koma.</small>
                                 </div>
                             </div>
 
@@ -347,11 +342,6 @@
             $('#perusahaan_id').select2({
                 dropdownParent: $('#modalLoker'),
                 placeholder: 'Pilih Perusahaan'
-            });
-            $('#loker_skill').select2({
-                dropdownParent: $('#modalLoker'),
-                placeholder: 'Pilih Skill',
-                tags: true
             });
             $('#loker_type').select2({
                 dropdownParent: $('#modalLoker'),
@@ -426,7 +416,7 @@
             if (typeof loker_deskripsi !== 'undefined') loker_deskripsi.setData('');
             if (typeof loker_jobdesk !== 'undefined') loker_jobdesk.setData('');
 
-            $('#loker_skill').val([]).trigger('change');
+            $('#loker_skill').val('');
             $('#loker_type').val([]).trigger('change');
             $('#perusahaan_id').val('').trigger('change');
             $('#status').val('');
@@ -500,9 +490,10 @@
 
                     if (data.skill) {
                         try {
-                            $('#loker_skill').val(JSON.parse(data.skill)).trigger('change');
+                            var skills = JSON.parse(data.skill);
+                            $('#loker_skill').val(Array.isArray(skills) ? skills.join(', ') : skills);
                         } catch (e) {
-                            $('#loker_skill').val(data.skill).trigger('change');
+                            $('#loker_skill').val(data.skill);
                         }
                     }
                     if (data.type) {

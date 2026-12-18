@@ -433,6 +433,12 @@ class BerandaLoker extends Controller
             ? $request->perusahaan_id
             : (json_decode($request->perusahaan_id)->id ?? $request->perusahaan_id);
 
+        $rawSkills = $request->input('loker_skill', '');
+        $skills = is_array($rawSkills)
+            ? $rawSkills
+            : preg_split('/\s*,\s*/', (string) $rawSkills, -1, PREG_SPLIT_NO_EMPTY);
+        $skills = array_values(array_unique(array_filter(array_map('trim', $skills))));
+
         $data = [
             'title' => $request->loker_title,
             'perusahaan_id' => $perusahaanId,
@@ -442,7 +448,7 @@ class BerandaLoker extends Controller
             'jobdesk' => LokerContent::html($request->loker_jobdesk),
             'tanggal_awal' => $request->loker_tanggal_awal,
             'tanggal_akhir' => $request->loker_tanggal_akhir,
-            'skill' => $request->filled('loker_skill') ? json_encode($request->loker_skill) : null,
+            'skill' => $skills !== [] ? json_encode($skills) : null,
             'type' => json_encode($request->loker_type),
             'status' => $request->status ? $request->status : 0,
         ];

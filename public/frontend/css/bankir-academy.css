@@ -2345,7 +2345,7 @@ h4 {
 .homepage-information-slide {
     position: relative;
     flex: 0 0 100%;
-    height: clamp(390px, 42vw, 540px);
+    height: clamp(420px, 45vw, 580px);
     overflow: hidden;
     color: #fff;
     background: #17284d;
@@ -2546,8 +2546,8 @@ h4 {
     }
 
     .homepage-information-slide {
-        height: clamp(420px, 88vw, 560px);
-        min-height: 420px;
+        height: clamp(440px, 92vw, 590px);
+        min-height: 440px;
     }
 
     .homepage-information-slide__overlay {

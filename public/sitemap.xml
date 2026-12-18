@@ -1,69 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
     <url>
-    <loc>http://localhost:8080</loc>
+    <loc>http://localhost:8000</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
             </url>
     <url>
-    <loc>http://localhost:8080/artikel</loc>
+    <loc>http://localhost:8000/artikel</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
             </url>
     <url>
-    <loc>http://localhost:8080/berita</loc>
+    <loc>http://localhost:8000/informasi</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
             </url>
     <url>
-    <loc>http://localhost:8080/kegiatan</loc>
+    <loc>http://localhost:8000/member/loker</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
             </url>
     <url>
-    <loc>http://localhost:8080/member/loker</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-            </url>
-    <url>
-    <loc>http://localhost:8080/artikel/erp-mengintegrasikan-proses-bisnis-efisien</loc>
+    <loc>http://localhost:8000/artikel/erp-mengintegrasikan-proses-bisnis-efisien</loc>
     <lastmod>2026-12-11T09:10:00+07:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
             </url>
     <url>
-    <loc>http://localhost:8080/artikel/mcp-rag-menghubungkan-ai-data-tools</loc>
+    <loc>http://localhost:8000/artikel/mcp-rag-menghubungkan-ai-data-tools</loc>
     <lastmod>2026-12-11T09:07:53+07:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
             </url>
     <url>
-    <loc>http://localhost:8080/artikel/cyber-security-panduan-dasar-melindungi-data-dan-aktivitas-digital</loc>
+    <loc>http://localhost:8000/artikel/cyber-security-panduan-dasar-melindungi-data-dan-aktivitas-digital</loc>
     <lastmod>2026-12-08T11:32:33+07:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
             </url>
     <url>
-    <loc>http://localhost:8080/artikel/pentingnya-belajar-ai-bagi-mahasiswa-di-era-digital</loc>
+    <loc>http://localhost:8000/artikel/pentingnya-belajar-ai-bagi-mahasiswa-di-era-digital</loc>
     <lastmod>2026-12-08T11:23:38+07:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
             </url>
     <url>
-    <loc>http://localhost:8080/kegiatan/test-3</loc>
-    <lastmod>2026-12-18T14:09:48+07:00</lastmod>
+    <loc>http://localhost:8000/informasi/test-3</loc>
+    <lastmod>2026-12-18T14:10:10+07:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>
     <url>
-    <loc>http://localhost:8080/berita/test</loc>
+    <loc>http://localhost:8000/informasi/test</loc>
     <lastmod>2026-12-14T11:33:35+07:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>
     <url>
-    <loc>http://localhost:8080/member/loker/8</loc>
-    <lastmod>2026-12-03T14:57:33+07:00</lastmod>
+    <loc>http://localhost:8000/member/loker/8</loc>
+    <lastmod>2026-12-18T17:42:21+07:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>
